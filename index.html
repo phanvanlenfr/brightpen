@@ -1,0 +1,996 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BrightPen • Luyện tiếng Anh</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8f8;color:#193537;font:16px/1.55 Arial,sans-serif}
+header{background:white;border-bottom:1px solid #e4ebea}
+.wrap,main{width:min(1160px,93%);margin:auto}
+.row,.wrap,nav,.line{display:flex;align-items:center;gap:12px}
+.row,.wrap{justify-content:space-between}
+.wrap{min-height:78px}
+.brand{font:bold 25px Arial;letter-spacing:-1px;color:#116b57}
+button,select,input,textarea{font:inherit;color:inherit;padding:10px 15px;border-radius:12px;border:1px solid #dae4e0;background:white;max-width:100%}
+button,select{cursor:pointer;font-size:14px;font-weight:600}
+button:hover{background:#e6f6ef;border-color:#92ceba}
+svg{width:20px;height:20px;vertical-align:middle;flex-shrink:0}
+button svg{margin-right:7px}
+nav button,.plain{border:0;background:none;color:#576b70;padding:11px}
+.on,.soft{background:#e1f7ee;color:#08795b;border:0}
+.primary{background:#078561;color:white;border-color:transparent}
+.primary:hover{background:#096d53}
+.avatar,.icon{display:inline-grid;place-items:center;border-radius:50%;background:#ffdf90;width:40px;height:40px;font-weight:bold}
+.icon{border-radius:12px;background:#dcf6ea;color:#06805f}
+.purple{background:#eeeaff;color:#7653cf}
+.blue{background:#e2f1ff;color:#2666b0}
+
+main{margin:28px auto 60px}
+.hero{background:linear-gradient(110deg,#d9f8e8,#c5f2ed);position:relative;border-radius:24px;overflow:hidden;padding:30px 36px;margin-bottom:24px}
+.hero img{position:absolute;right:0;bottom:0;height:100%;max-width:54%;object-fit:contain;object-position:bottom right}
+.hero div{position:relative}
+h1,h2,h3,p{margin:0}
+h1{font-size:34px;letter-spacing:-1px;margin:9px 0 2px}
+h2{font-size:21px;letter-spacing:-.45px}
+h3{font-size:18px}
+p{margin:9px 0}
+small,.muted{color:#5b7174;font-size:14px}
+.hero small{color:#156552;font-weight:bold;letter-spacing:1.2px;font-size:12px}
+.bar{height:8px;border-radius:10px;background:#ffffffb5;overflow:hidden;width:245px}
+.bar b{display:block;background:#0c9669;height:100%}
+.grid{display:grid;grid-template-columns:1.85fr 1fr;gap:22px;align-items:start}
+section{background:white;border:1px solid #e1e9e7;border-radius:21px;padding:25px;box-shadow:0 3px 8px #153c3605;margin-bottom:20px}
+.tag,.hint{display:inline-block;padding:5px 11px;background:#e8f7f1;color:#137355;font-size:14px;font-weight:bold;border-radius:9px}
+.hint{background:#f0edff;color:#6449b5;margin:3px 4px 3px 0;font-weight:500}
+.prompt{font-size:21px;font-weight:600;line-height:1.5;margin:13px 0 17px}
+.timer{background:#fff5df;color:#985511;border:0;font-variant-numeric:tabular-nums}
+.label{display:block;margin:19px 0 6px;font-size:14px;font-weight:bold}
+textarea{display:block;width:100%;resize:vertical;padding:15px;min-height:122px;outline-color:#19a478}
+::placeholder{color:#839399}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:17px 0}
+.days button{padding:6px 0;border:0;border-radius:13px;font-weight:400}
+.days b{display:block;margin-top:4px;font-size:16px}
+.days i{display:block;margin:5px auto 0;background:transparent;width:5px;height:5px;border-radius:50%}
+hr{border:none;border-top:1px solid #e7edeb;margin:18px 0}
+.item{padding:13px 0;border-bottom:1px solid #edf1ef}
+.word{font-size:26px;letter-spacing:-.6px}
+.example{border-left:3px solid #c1b6f9;padding-left:12px;margin:15px 0}
+.green{color:#087d5c}
+.flex{flex-wrap:wrap}
+dialog{border:0;border-radius:22px;width:min(530px,94%);color:inherit;padding:25px}
+dialog::backdrop{background:#14383366}
+input{width:100%}
+input[type=checkbox]{width:19px;height:19px;accent-color:#078561}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#173a37;color:white;padding:12px 20px;border-radius:12px;z-index:4}
+table{width:100%;text-align:left}
+td,th{padding:6px;border-bottom:1px solid #ddd}
+select{appearance:none;padding-right:31px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M2 3L7 8L12 3' stroke='%23244' fill='none'/%3E%3C/svg%3E") no-repeat right 11px center}
+
+@media(max-width:1030px){.wrap{flex-wrap:wrap;padding:12px 0}
+nav{order:3;width:100%;overflow:auto}
+nav button{white-space:nowrap}
+.grid{grid-template-columns:1.5fr 1fr}
+section{padding:18px}
+.hero img{max-width:48%}
+}
+
+@media(max-width:800px){.grid{display:block}
+.hero{padding:20px}
+.hero img{height:auto;width:46%}
+.hero p{max-width:52%;font-size:14px}
+.bar{width:23vw}
+h1{font-size:24px}
+.brand{font-size:20px}
+.avatar{display:none}
+.hero small{font-size:11px}
+nav{gap:3px}
+main{margin-top:15px}
+.prompt{font-size:18px}
+button{padding:10px}
+.row,.line{gap:7px}
+h2{font-size:18px}
+.hero .line{font-size:12px}
+.timer svg{display:none}
+.icon{width:33px;height:33px}
+.hero img{right:-9px}
+.item{overflow-wrap:anywhere}
+}
+
+#sub{background:white;border-bottom:1px solid #e3eeea}
+#sub .line{width:min(1160px,93%);margin:auto;overflow:auto}
+#sub button{white-space:nowrap}
+section,aside,.grid>*{min-width:0;overflow-wrap:anywhere}
+section button{margin:3px 0}
+nav{gap:3px}
+.field{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:14px;margin:18px 0}
+.field label{font-size:14px;font-weight:bold}
+.field input:not([type=checkbox]),.field select{width:100%;display:block;margin-top:5px}
+.choice{display:block;text-align:left;width:100%;padding:14px;font-size:16px}
+.bad{color:#a02834;background:#ffe2e6;padding:12px;border-radius:10px}
+.good{color:#086749;background:#deffec;padding:12px;border-radius:10px}
+.center{text-align:center}
+.big{font-size:clamp(24px,4vw,38px);letter-spacing:-1px}
+pre,.pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+progress{accent-color:#078561;width:100%}
+audio{max-width:100%;display:block;margin:10px 0}
+details{margin:12px 0}
+summary{cursor:pointer;font-weight:bold}
+.dark{background:#101f26;color:#e0f4e9;color-scheme:dark}
+.dark :is(header,section,#sub,dialog,input,textarea,select,button:not(.primary,.on,.soft,.timer,.avatar)){background-color:#1c323b;color:#ebfff6;border-color:#3b5861}
+.dark :is(small,.muted){color:#c0d6d5}
+.dark .hero,.avatar{color:#173c36}
+.dark .hero small,.dark .tag{color:#135542}
+.dark .brand,.dark .green{color:#89e3c0}
+.dark .item{border-color:#36535b}
+.dark select{background-image:none;appearance:auto}
+@media(max-width:1100px){.wrap{flex-wrap:wrap}.wrap nav{order:3;overflow:auto;width:100%}nav button{white-space:nowrap}}
+@media(max-width:600px){.hero h1{max-width:65%}.hero .bar{width:15vw}.hero img{width:45%}.row{flex-wrap:wrap}.grid{display:block}.field{grid-template-columns:1fr}.hero{padding:16px}.days button{min-width:0}section{padding:15px}#sub .line{gap:0}}
+input[type=radio]{accent-color:#078561}
+dialog form .field input{font-weight:400}
+#player{overflow-wrap:anywhere}
+a{color:#08795b}
+.dark a{color:#8ee8ca}
+</style><body>
+<header><div class="wrap"><div class="brand line"><svg style="width:36px;height:36px" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#098461"/><path fill="white" d="M6 11Q13 10 19 15V32Q13 27 6 28M21 15Q28 10 34 11V28Q27 27 21 32"/><circle cx="20" cy="8" r="4" fill="#ffda62"/></svg>BrightPen</div><nav></nav><div class="line"><select aria-label="Mục tiêu" id="exam" onchange="s.e=this.selectedIndex;render()"><option>VSTEP B2</option><option>IELTS 6.5</option></select><button class="avatar" onclick="go(9)" aria-label="Đồng bộ">PL</button></div></div></header>
+<div id="sub"></div><main></main><dialog></dialog><div hidden id="toast"></div>
+<script>
+const CONFIG = {
+  exams: [
+    {name:"VSTEP B2", minutes:[40,60,60,12], listening:[8,12,15], reading:[10,10,10,10]},
+    {name:"IELTS Academic 6.5",minutes:[30,60,60,14],listening:[10,10,10,10],reading:[13,13,14]}
+  ]
+}
+
+</script>
+<script>
+// English, IPA UK, Vietnamese, Example, CEFR, Topic, image, synonym, antonym, family, collocation, POS
+const seed=`book|/bʊk/|quyển sách|She borrowed a book from the library.|A1|Education|📘|volume|||read a book|noun
+apple|/ˈæp.əl/|quả táo|She ate an apple after class.|A1|Food|🍎||||an apple|noun
+school|/skuːl/|trường học|We walk to school together.|A1|Education|🏫|||schooling|primary school|noun
+happy|/ˈhæp.i/|vui vẻ|The good news made her happy.|A1|Health|😊|glad|sad|happiness|feel happy|adj
+clean|/kliːn/|sạch sẽ|We need clean water.|A1|Environment|🧼|spotless|dirty|cleanliness|clean water|adj
+bicycle|/ˈbaɪ.sɪ.kəl/|xe đạp|He rides a bicycle to work.|A2|Transport|🚲|bike||cycling|ride a bicycle|noun
+cheap|/tʃiːp/|rẻ|Bus tickets are cheap here.|A2|Transport|🏷️|inexpensive|expensive|cheaply|cheap tickets|adj
+healthy|/ˈhel.θi/|khỏe mạnh|Walking helps you stay healthy.|A2|Health|💪|fit|unhealthy|health|stay healthy|adj
+improve|/ɪmˈpruːv/|cải thiện|Reading can improve your vocabulary.|A2|Education|📈|enhance|worsen|improvement|improve your skills|verb
+education|/ˌedʒ.uˈkeɪ.ʃən/|giáo dục|Everyone deserves a good education.|B1|Education|🎓|schooling||educate|higher education|noun
+opportunity|/ˌɒp.əˈtʃuː.nə.ti/|cơ hội|She got the opportunity to teach abroad.|B1|Work|🚪|chance||opportune|job opportunity|noun
+benefit|/ˈben.ɪ.fɪt/|lợi ích|The main benefit is better sleep.|B1|Health|➕|advantage|drawback|beneficial|health benefit|noun
+environment|/ɪnˈvaɪ.rən.mənt/|môi trường|Cycling helps protect the environment.|B1|Environment|🌍|surroundings||environmental|protect the environment|noun
+reduce|/rɪˈdjuːs/|giảm|We need to reduce waste.|B1|Environment|📉|decrease|increase|reduction|reduce waste|verb
+sustainable|/səˈsteɪ.nə.bəl/|bền vững|Cities need sustainable transport.|B2|Environment|♻️|viable|unsustainable|sustainability|sustainable development|adj
+efficient|/ɪˈfɪʃ.ənt/|hiệu quả, ít lãng phí|The new engine is efficient.|B2|Transport|⚙️|productive|inefficient|efficiency|efficient transport|adj
+flexible|/ˈflek.sə.bəl/|linh hoạt|Students enjoy flexible schedules.|B2|Work|🤸|adaptable|rigid|flexibility|flexible hours|adj
+essential|/ɪˈsen.ʃəl/|thiết yếu|Sleep is essential for learning.|B2|Health|⭐|necessary|optional|essentially|essential skills|adj
+access|/ˈæk.ses/|quyền tiếp cận|Students need access to computers.|B2|Technology|🔑|entry||accessible|internet access|noun
+innovative|/ˈɪn.ə.və.tɪv/|sáng tạo, đổi mới|They developed an innovative tool.|B2|Technology|💡|original|conventional|innovation|innovative solutions|adj
+mitigate|/ˈmɪt.ɪ.ɡeɪt/|giảm nhẹ|Trees help mitigate heat stress.|C1|Environment|🌳|alleviate|aggravate|mitigation|mitigate risks|verb
+substantial|/səbˈstæn.ʃəl/|đáng kể|We made substantial progress.|C1|Work|📊|considerable|negligible|substantially|substantial progress|adj
+scarce|/skeəs/|khan hiếm|Water is scarce here.|C1|Environment|🏜️|limited|abundant|scarcity|scarce resources|adj
+proficient|/prəˈfɪʃ.ənt/|thành thạo|She is proficient in English.|C1|Education|🏅|skilled|unskilled|proficiency|proficient in English|adj`.split('\n').map(l=>l.split('|'))
+const types=('Anh → Việt|Việt → Anh|Viết chính tả theo nghĩa|Nghe chọn từ|Nghe chép từ|Nhìn hình đoán từ|Ghép cặp|Chữ cái còn thiếu|Đảo chữ|Đồng nghĩa|Trái nghĩa|Họ từ|Cụm từ|Từ trong ngữ cảnh|Nhận diện IPA|Ngữ pháp trắc nghiệm|Chia động từ|Tìm lỗi|Sửa câu|Viết lại câu|Nối câu|Giới từ|Liên từ|Viết cụm từ|Xếp câu|Dịch có gợi ý|Dịch tự do|Mở rộng câu|Paraphrase|Nâng cấp câu|Viết đoạn PEEL|Viết luận|Nghe trắc nghiệm|Nghe điền từ|Nghe chép câu|Shadowing|Phát âm|Trả lời nói|Đọc hiểu|True / False / Not Given').split('|')
+const drills=[
+[16,'My brother ___ English every morning.','studies','study|studying|are studying','Ngôi thứ ba số ít, hiện tại đơn.'],
+[16,'If I had time, I ___ more.','would read','will read|am reading|read','Điều kiện loại hai dùng would + V.'],
+[17,'They ___ (live) here since 2020.','have lived','','Since đi với hiện tại hoàn thành ở đây.','have been living'],
+[17,'She ___ (leave) yesterday.','left','','Yesterday chỉ quá khứ đã kết thúc.'],
+[18,'Chọn phần sai: She don’t like tea.','don’t','She|like|tea','She đi với doesn’t.'],
+[18,'Chọn phần sai: He can speaks French.','speaks','He|can|French','Sau can dùng động từ nguyên mẫu.'],
+[19,'She do not have enough time.','She does not have enough time.','','Does đi với she.',"She doesn't have enough time."],
+[19,'He enjoys read books.','He enjoys reading books.','','Enjoy + V-ing.'],
+[20,'Đổi sang bị động: They built this bridge in 2020.','This bridge was built in 2020.','','Bị động quá khứ đơn: was/were + V3.'],
+[21,'Nối bằng although: It was raining. We went out.','Although it was raining, we went out.','','Although + mệnh đề nhượng bộ.','We went out although it was raining.'],
+[22,'She is interested ___ art.','in','at|on|to','Be interested in + N/V-ing.'],
+[22,'Success depends ___ effort.','on','in|at|for','Depend on là kết hợp cố định.'],
+[23,'___ he was tired, he kept working.','Although','Despite|Because of|However','Although đứng trước mệnh đề.'],
+[28,'Students learn English. Mở rộng để nêu mục đích và tần suất.','Students learn English every day to improve their communication skills.','','Thêm tần suất và to + V.'],
+[29,'Many people think that learning English is important. Dùng cấu trúc bị động.','It is widely believed that learning English is important.','','It is believed that + mệnh đề.'],
+[30,'Nâng cấp câu: English helps people get jobs.','Proficiency in English can improve employment prospects.','','Dùng danh từ học thuật và collocation.'],
+[31,'In 80–100 words, explain one benefit of learning a foreign language.','Point → Explanation → Example → Link','','Nêu luận điểm, lý giải, minh họa, liên kết.'],
+[32,'Should universities require students to learn a second language? Discuss both views and give your opinion. Write at least 250 words.','Introduction → two perspectives → your position → conclusion','','Bảo đảm lập trường rõ ràng, có dẫn chứng.'],
+[33,'Where will the group meet?','At the library','At the station|At the museum|At the cafe','We were going to meet at the station, but the group will now meet at the library.'],
+[34,'The workshop starts on ___.','Thursday','','The workshop starts on Thursday, not Tuesday.'],
+[38,'What do you enjoy about studying languages? Give an example.','Nêu sở thích, lý do và một trải nghiệm cụ thể.','','Tự đánh giá tính mạch lạc, cách dùng từ và phát âm.'],
+[39,'The library extended its hours after a student survey. Why did the schedule change?','Student feedback','A power cut|Staff shortages|A new law','A student survey là khảo sát ý kiến sinh viên.'],
+[40,'The course lasts six weeks. Classes meet on Fridays. • The teacher lives in London.','Not Given','True|False','Đoạn văn không cho biết nơi ở của giáo viên.'],
+[40,'The museum closes at five. • It stays open until seven.','False','True|Not Given','Hai giờ đóng cửa mâu thuẫn.'],
+[40,'All students have free access to the gym. • Students can use the gym without paying.','True','False|Not Given','Free access đồng nghĩa với without paying.']]
+const phraseVI='đọc một quyển sách|một quả táo|trường tiểu học|cảm thấy vui vẻ|nước sạch|đi xe đạp|vé giá rẻ|giữ gìn sức khỏe|cải thiện kỹ năng của bạn|giáo dục đại học|cơ hội việc làm|lợi ích sức khỏe|bảo vệ môi trường|giảm rác thải|phát triển bền vững|giao thông hiệu quả|giờ giấc linh hoạt|kỹ năng thiết yếu|quyền truy cập Internet|giải pháp sáng tạo|giảm thiểu rủi ro|tiến bộ đáng kể|nguồn lực khan hiếm|thành thạo tiếng Anh'.split('|')
+const phrases=Object.fromEntries(seed.map((x,i)=>[x[10],phraseVI[i]]))
+
+</script>
+<script>
+
+const $=q=>document.querySelector(q),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15','M4 16L17 3l4 4L8 20l-5 1z M14 6l4 4','M4 5h16v16H4z M8 3v4m8-4v4M4 10h16','M6 3h12v18l-6-4-6 4z','M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q7 7 0 14','M12 5a8 8 0 1 1-.01 0 M12 9v4l3 1 M9 2h6','M4 4h16v16H4z M4 10h16M4 15h16M10 4v16','M5 12l5 5L20 6'],I=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[i]+'"/></svg>',titles=['Tổng quan','Từ vựng','Luyện viết','Lịch ôn','Bài đã lưu','Quiz','Thẻ nhớ','Lỗi sai','Thi thử','Đồng bộ','Tiến độ','Phát âm'],btn=(t,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',head=(i,t,c='')=>'<div class="line"><span class="icon '+c+'">'+I(i)+'</span><h2>'+t+'</h2></div>',opt=a=>a.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')
+let storage;try{storage=window.localStorage;storage.setItem('ready','1')}catch{storage=null}
+let s=JSON.parse(storage?.getItem('bp3') ||'null')||{e:0,n:0,d:{},saved:[],plan:[],done:{},clock:{},words:[
+['opportunity','/ˌɒp.əˈtʃuː.nə.ti/','cơ hội','Education gives us more opportunities.'],
+['improve','/ɪmˈpruːv/','cải thiện','Reading can improve your vocabulary.'],
+['environment','/ɪnˈvaɪ.rən.mənt/','môi trường','We need to protect the environment.'],
+['benefit','/ˈben.ɪ.fɪt/','lợi ích','Exercise has many health benefits.'],
+['sustainable','/səˈsteɪ.nə.bəl/','bền vững','We need sustainable transport.'],
+['education','/ˌedʒ.uˈkeɪ.ʃən/','giáo dục','Education opens doors.']]},
+q=[
+['Giáo dục','Học ngoại ngữ mở ra nhiều cơ hội việc làm hơn cho sinh viên.','learn a foreign language|open up|job opportunities|students','Learning a foreign language opens up more job opportunities for students.'],
+['Giáo dục','Đọc sách mỗi ngày giúp tôi cải thiện vốn từ vựng.','read books|every day|help|improve|vocabulary','Reading books every day helps me improve my vocabulary.'],
+['Môi trường','Chúng ta nên sử dụng phương tiện công cộng để bảo vệ môi trường.','should|public transport|protect','We should use public transport to protect the environment.'],
+['Sức khỏe','Mặc dù bận rộn, cô ấy vẫn tập thể dục mỗi sáng.','although|busy|exercise|every morning','Although she is busy, she exercises every morning.'],
+['Công nghệ','Việc học trực tuyến rất linh hoạt. Tuy nhiên, nó đòi hỏi tính kỷ luật cao.','online learning|flexible|however|self-discipline','Online learning is flexible. However, it requires a lot of self-discipline.']]
+let page=0,mode=0,task=0,w=0,week=0,day=(new Date().getDay()+6)%7,feedback=false,notice,quiz=-1,answer=-1
+const save=()=>{try{storage?.setItem('bp3',JSON.stringify(s))}catch{msg('Bộ nhớ đầy, hãy xuất dữ liệu.')}},go=p=>{if(recording)return msg('Dừng ghi âm trước khi chuyển trang');window.speechSynthesis?.cancel();page=p;mode=0;feedback=false;render();scrollTo(0,0)},msg=t=>{clearTimeout(notice);$('#toast').hidden=false;$('#toast').textContent=t;notice=setTimeout(()=>$('#toast').hidden=true,3000)},pop=(t,h)=>{$('dialog').style.width='';$('dialog').innerHTML='<div class="row"><h2>'+t+'</h2>'+btn('Đóng',"$('dialog').close()",'plain')+'</div>'+h;$('dialog').showModal()},count=v=>v.trim()?v.trim().split(/\s+/).length:0,key=()=>mode?'e'+s.e+task:'q'+s.n,clock=()=>mode?'e'+s.e:key(),value=()=>s.d[key()]||'',test=()=>s.e?'IELTS Academic':'VSTEP B2'
+function timer(){let end=s.clock[clock()],n=end?Math.max(0,Math.ceil((end-Date.now())/1000)):mode?3600:300;if(!$('#time'))return;$('#time').innerHTML=I(6)+(end?'':'Bắt đầu · ')+String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');$('#draft').readOnly=!n;if(n>0&&n<=30)$('#time').style.color='#b12332';if(!n){$('#time').textContent='Hết giờ · Làm lại';if(s.lastEnd?.[clock()]!==end){s.lastEnd??={};s.lastEnd[clock()]=end;archive();save()}}}
+setInterval(timer,500)
+function start(){let k=clock();if(s.clock[k]>Date.now())return msg('Đồng hồ vẫn đang chạy. Bài tự lưu khi nhập.');if(s.clock[k]){if(!confirm('Lưu bài cũ và bắt đầu lượt mới?'))return;if(s.lastEnd?.[clock()]!==s.clock[k])archive();if(mode){s.d['e'+s.e+0]='';s.d['e'+s.e+1]=''}else s.d[key()]='';feedback=false}s.clock[k]=Date.now()+(mode?3600000:300000);render()}
+function archive(){let ks=mode?['e'+s.e+0,'e'+s.e+1]:[key()];if(!ks.some(k=>s.d[k]?.trim()))return msg('Hãy nhập bài trước khi lưu.');s.saved.unshift({title:mode?test()+' · Writing':'Câu '+(s.n+1)+' · '+q[s.n][0],date:new Date().toLocaleString('vi-VN'),body:mode?ks.map((k,i)=>'Task '+(i+1)+' — '+count(s.d[k]||'')+' từ\n'+(s.d[k]||'')).join('\n\n'):q[s.n][1]+'\n'+value()});save();msg('Đã lưu trong Bài đã lưu')}
+function check(){if(!value().trim())return msg('Hãy viết thử trước khi đối chiếu.');feedback=true;render()}
+function editor(){let [topic,vi,h,en]=q[s.n],ok=value().toLowerCase().replace(/[^a-z ]/g,'').trim()===en.toLowerCase().replace(/[^a-z ]/g,'').trim();return `<section><div class="row flex">${head(2,mode?'Thi thử Writing':'Luyện viết câu')}<button class="timer" id="time" onclick="start()"></button></div>
+${mode?examPrompt():`<div class="line" style="margin-top:22px"><span class="tag">${topic}</span><small>Câu ${s.n+1} / ${q.length}</small></div><div class="prompt">${vi}</div><small>Từ và cụm từ gợi ý</small><div>${h.split('|').map(x=>'<span class="hint">'+x+'</span>').join('')}</div>`}
+<label class="label" for="draft">Bài viết của bạn</label><textarea id="draft" rows="${mode?10:4}" oninput="s.d[key()]=this.value;save();if(page===0){let n=q.filter((_,i)=>s.d['q'+i]?.trim()).length;$('.bar b').style.width=n*20+'%';$('.bar').nextElementSibling.textContent=n+'/5 câu đã viết'};$('#num').textContent=count(this.value);$('#result').hidden=true" placeholder="Viết ${mode?'bài':'câu'} tiếng Anh của bạn tại đây…">${esc(value())}</textarea><div class="row muted" style="margin:7px 0 18px"><span>${storage?'Tự lưu trên thiết bị':'Mở trong Chrome để lưu lâu dài'}</span><span><b id="num">${count(value())}</b> từ</span></div><div class="row flex">${btn(I(4)+'Lưu bài','archive()')}<div class="line">${mode?btn('Xem tiêu chí','criteria()','primary'):btn('Câu tiếp','s.n=(s.n+1)%q.length;feedback=false;render()','plain')+btn(I(8)+'Kiểm tra','check()','primary')}</div></div><p>${btn("Chọn câu","pickSentence()","plain")}</p><div id="result">${feedback&&!mode?'<hr><b>'+(ok?'Khớp câu mẫu':'Hãy đối chiếu với cách viết sau')+'</b><p>'+en+'</p><small>Các cách diễn đạt khác vẫn có thể đúng. Công cụ chỉ so sánh văn bản, bỏ qua dấu câu và hoa thường.</small>':''}</div></section>`}
+function examPrompt(){return `<p><b>${test()} · 60 phút</b></p><small>Hai bài dùng chung đồng hồ. Nhấn Bắt đầu để giới hạn thời gian. Task 2 có trọng số gấp đôi Task 1.</small><p>${[0,1].map(i=>btn('Task '+(i+1)+' · '+(i?40:20)+' phút','task='+i+';render()',task===i?'on':'')).join(' ')}</p><b>Tối thiểu ${task?250:s.e?150:120} từ</b><p lang="en">${writingPrompt(task,s.e)}</p><small>Đề tự biên soạn · Thời gian từng phần là gợi ý.</small>`}
+function criteria(){pop('Tự đánh giá Writing','<p>'+test()+'</p>'+['Đã trả lời đủ yêu cầu đề bài','Bố cục rõ ràng và liên kết ý hợp lý','Từ vựng chính xác, đa dạng','Cấu trúc câu đa dạng và đúng ngữ pháp'].map(x=>'<p><label><input type="checkbox"> '+x+'</label></p>').join('')+'<small>Bảng tự rà soát. Bản mẫu chưa chấm điểm bài thi.</small>')}
+let days=['T2','T3','T4','T5','T6','T7','CN'],activities=['Từ vựng','Viết câu','Thi thử Writing','Nghe','Đọc','Nói']
+function date(i){let d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7+week*7+i);return d}
+const fmt=i=>date(i).toLocaleDateString('vi-VN'),id=i=>fmt(i)+'-'+i
+function plans(i){return s.plan.filter(x=>x.day===i&&(!x.once||x.once===fmt(i))).sort((a,b)=>a.t.localeCompare(b.t))}
+function schedule(full=false){let all=plans(day);return `<section><div class="row">${head(3,full?'Lịch ôn tập':'Lịch tuần này','blue')}${full?'':btn('Xem lịch','go(3)','plain green')}</div>${full?'<div class="row flex" style="margin-top:20px">'+btn('Tuần trước','week--;render()')+fmt(0)+' – '+fmt(6)+btn('Tuần sau','week++;render()')+'</div>':''}<div class="days">${days.map((x,i)=>btn(x+'<b>'+date(i).getDate()+'</b><i style="background:'+(plans(i).length?'#ffc351':'transparent')+'"></i>','day='+i+';render()',i===day?'primary':'plain')).join('')}</div>${all.map(x=>'<div class="row item"><label><input type="checkbox" '+(s.done[id(day)+x.id]?'checked':'')+' onchange="s.done[id(day)+'+x.id+']=this.checked;render()"> <b>'+activities[x.a]+'</b><br><small>'+x.t+' · '+x.m+' phút'+(x.once?'':' · Hằng tuần')+'</small></label>'+btn('Sửa','editPlan('+x.id+')','plain')+btn('Xóa','s.plan=s.plan.filter(x=>x.id!=='+x.id+');render()','plain')+'</div>').join('')||'<p class="muted">Chưa có buổi ôn ngày '+fmt(day)+'.</p>'}${btn('+  Đặt lịch ôn','plan()','soft')}</section>`}
+function plan(){pop('Đặt lịch ôn','<form onsubmit="event.preventDefault();addPlan(this)"><p><select name="day">'+opt(days.map((x,i)=>x+' · '+fmt(i)))+'</select> <select name="a">'+opt(activities)+'</select></p><label>Giờ học<input name="t" type="time" required value="19:00"></label><p><label>Thời lượng (phút)<input type="number" name="m" min="1" max="360" value="30" required></label></p><p><label><input name="repeat" type="checkbox" checked> Lặp lại hằng tuần</label></p><button class="primary">Lưu lịch</button></form>');$('dialog select').selectedIndex=day}
+function addPlan(f){day=+f.day.value;if(f.dataset.edit)s.plan=s.plan.filter(x=>x.id!==+f.dataset.edit);s.plan.push({day,a:+f.a.value,t:f.t.value,m:f.m.value,once:f.repeat.checked?'':fmt(day),id:Date.now()});$('dialog').close();render()}
+
+const norm=x=>String(x??'').toLowerCase().replaceAll('’',"'").replace(/[.,?!;:]/g,'').trim().replace(/\s+/g,' ')
+const today=()=>new Date().toLocaleDateString('sv-SE')
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a}
+const options=(arr,val)=>arr.map(x=>'<option '+(x==val?'selected':'')+'>'+esc(x)+'</option>').join('')
+const group=(t,body)=>'<section><h2>'+t+'</h2>'+body+'</section>'
+const band=['A1','A2','B1','B2','C1']
+if(!s.version){
+  s.words=seed.map(x=>x.slice())
+  s.version=3
+  Object.assign(s,{history:[],review:{},mistakes:[],favorites:[],minutes:{},sessions:[],reports:[]})
+}
+function pickSentence(){pop('Luyện theo chủ đề',q.map(([t,v],i)=>btn((i+1)+'. '+esc(v),"s.n="+i+";mode=0;feedback=false;$('dialog').close();render()","choice")).join(''))}
+function download(filename,content,type='application/json'){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([content],{type}))
+  a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function mark(word,ok,applied=false,hint=false){
+  if(!word)return
+  let r=s.review['#'+word]||{level:0,fails:0}
+  r.level=ok?(hint?Math.max(1,r.level):Math.min(applied?5:Math.max(4,r.level),r.level+1)):Math.max(1,r.level-1)
+  r.fails=ok?0:r.fails+1
+  r.due=Date.now()+[1,3,7,14,30][r.level-1]*86400000
+  s.review['#'+word]=r;save()
+}
+const progress=x=>s.review['#'+x]||{level:0,fails:0,due:Infinity}
+function summaryCard(){
+  let due=s.words.filter(x=>progress(x[0]).due<=Date.now()).length
+  return group('Ôn hôm nay','<p>'+due+' từ đến hạn · '+s.mistakes.length+' mục cần xem lại</p>'+btn('Smart Quiz','quick()','primary')+' '+btn('Tiến độ','go(10)','soft'))
+}
+let lastAlert=''
+setInterval(()=>{
+  if(!document.hidden&&document.hasFocus()){s.minutes[today()]=(s.minutes[today()]||0)+1;save()}
+  let d=new Date(),t=d.toTimeString().slice(0,5)
+  if(lastAlert!==t){lastAlert=t;for(let x of s.plan)if(x.t===t&&x.day===(d.getDay()+6)%7&&(!x.once||x.once===d.toLocaleDateString('vi-VN'))){
+    let text=activities[x.a]+' · '+x.m+' phút'
+    msg(text)
+    if(s.notify&&globalThis.Notification?.permission==='granted')new Notification('BrightPen',{body:text})
+  }}
+},60000)
+
+function writingPrompt(task,e){return task?'Some people think universities should focus on preparing students for employment. Others believe that universities should provide a broader education. Discuss both views and give your own opinion.':e?'The table shows the percentage of students using three learning resources at a university in 2015 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.<table><tr><th>Resource<th>2015<th>2025<tr><td>Printed books<td>80%<td>55%<tr><td>Online courses<td>25%<td>75%<tr><td>Podcasts<td>10%<td>40%</table>':'Your English-speaking friend Alex is coming to study in Can Tho. Write an email to Alex recommending a place to live, explaining how to get to campus and suggesting an activity you can do together.'}
+
+function monthGrid(){
+  let first=date(0),year=first.getFullYear(),month=first.getMonth()
+  let end=new Date(year,month+1,0).getDate()
+  let blanks=(new Date(year,month,1).getDay()+6)%7
+  let m='<div class="days">'+days.map(k=>'<b>'+k+'</b>').join('')+'<span></span>'.repeat(blanks)
+  for(let i=1;i<=end;i++){
+    let d=new Date(year,month,i),ix=(d.getDay()+6)%7
+    let diff=Math.round((Date.UTC(year,month,i)-Date.UTC(year,month,first.getDate()))/86400000)
+    let total=s.plan.filter(x=>x.day===ix&&(!x.once||x.once===d.toLocaleDateString('vi-VN'))).length
+    m+=btn(i+(total?'<br>• '+total:''),'week='+ (week+Math.floor(diff/7))+';day='+ix+';render()',total?'soft':'plain')
+  }
+  return group('Tháng '+(month+1)+' / '+year,'<p>'+btn('Tháng trước','shiftMonth(-1)')+btn('Tuần này','week=0;day=(new Date().getDay()+6)%7;render()')+btn('Tháng sau','shiftMonth(1)')+'</p>'+m+'</div>')
+}
+function compare(){
+  if(s.saved.length<2)return msg('Hãy lưu ít nhất hai phiên bản.')
+  pop('Đối chiếu hai bài','<div class="field">'+[0,1].map(i=>'<div><select onchange="this.nextElementSibling.textContent=s.saved[this.selectedIndex].body">'+s.saved.map((x,j)=>'<option '+(j===i?'selected':'')+'>'+esc(x.title+' · '+x.date)+'</option>').join('')+'</select><p class="pre">'+esc(s.saved[i].body)+'</p></div>').join('')+'</div>')
+  $('dialog').style.width='min(1000px,96%)'
+}
+function editPlan(id){
+  let x=s.plan.find(p=>p.id===id)
+  if(!x)return
+  plan()
+  let f=$('dialog form')
+  f.a.value=x.a;f.t.value=x.t;f.m.value=x.m;f.repeat.checked=!x.once
+  f.dataset.edit=String(id)
+}
+function shiftMonth(by){
+  let first=date(0)
+  let target=new Date(first.getFullYear(),first.getMonth()+by,10)
+  week+=Math.floor(Math.round((target-first)/86400000)/7)
+  day=0;render()
+}
+
+</script>
+<script>
+const fields=['English','IPA_UK','Vietnamese','Example_EN','Level','Topic','Emoji','Synonym','Antonym','Word_Family','Collocation','Word_Type','IPA_US','Example_VI','Image_URL','Audio_UK','Audio_US','Note','ID']
+const topics=()=>[...new Set(s.words.map(x=>x[5]).filter(Boolean))]
+const lookup=t=>seed.find(x=>norm(x[0])===norm(t))||s.words.find(x=>norm(x[0])===norm(t))
+const cleanRow=r=>fields.map((_,i)=>String(r[i]??'').trim())
+function uid(){return globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()}
+s.words.forEach((r,i)=>r[18]??='BP'+String(i+1).padStart(3,'0'))
+function safeURL(x){return /^https:\/\//i.test(x)?esc(x):''}
+function speak(i,us=false,speed=1){
+  let url=safeURL(s.words[i][us?16:15])
+  if(!url)return say(s.words[i][0],us,speed)
+  const a=new Audio(s.words[i][us?16:15]);a.playbackRate=speed;a.play().catch(()=>say(s.words[i][0],us,speed))
+}
+function word(){
+  let [t,p,v,e]=s.words[w]
+  return group('Từ vựng hôm nay','<div class="row"><b class="word">'+esc(t)+'</b>'+btn('Đổi từ','w=(w+1)%s.words.length;render()','plain green')+'</div><small>'+esc(p)+'</small><p>'+esc(v)+'</p><div class="example">'+esc(e)+'</div>'+btn(I(5)+'UK','speak(w)','soft')+' '+btn('US','speak(w,true)')+' '+btn('Thẻ nhớ','go(6)','plain'))
+}
+function editWord(i=-1){
+  let a=cleanRow(s.words[i]||[])
+  pop(i<0?'Thêm từ':'Chỉnh sửa từ',`<form id="entry" onsubmit="event.preventDefault();storeWord(${i})">
+  <div class="field">${fields.map((k,j)=>'<label>'+k+'<input '+(j===18?'readonly ':'')+([0,2].includes(j)?'required ':'')+'name="'+k+'" value="'+esc(a[j])+'"></label>').join('')}</div>
+  <div class="line flex"><button class="primary">Lưu từ</button><button type="button" onclick="fillWord()">Tra cứu</button><button type="button" onclick="say($('#entry').English.value)">Nghe</button></div><p id="status"></p></form>`)
+  $('#entry').English.onchange=e=>{if(i===-1&&lookup(e.target.value))fillWord()}
+}
+async function fillWord(){
+  let f=$('#entry'),t=f.English.value.trim()
+  if(!t)return
+  let r=lookup(t),out=$('#status')
+  try{
+    if(!r){out.textContent='Chưa có từ trong kho mẫu. Hãy nhập nghĩa và IPA hoặc dùng Sheets.';return}
+    if(f.English.value.trim()!==t)return
+    r.forEach((v,i)=>{if(i>0&&i<14&&v)f.elements[i].value=v})
+    out.textContent='Kiểm tra nghĩa, IPA và trình độ trước khi lưu.'
+  }catch(e){out.textContent=e.message+' Có thể tự nhập các cột còn thiếu.'}
+}
+function storeWord(i){
+  let r=cleanRow([...$('#entry').querySelectorAll('input')].map(el=>el.value))
+  if(!r[0]||!r[2]||s.words.some((a,j)=>j!==i&&norm(a[0])===norm(r[0])))return $('#status').textContent='Cần từ và nghĩa, không được trùng.'
+  if(r[4]&&!band.includes(r[4]))return $('#status').textContent='Level cần từ A1 đến C1.'
+  r[18]||=uid()
+  if(i<0)i=s.words.length
+  s.words[i]=r;w=i;$('dialog').close();render()
+}
+function removeWord(i){
+  if(s.words.length<2)return msg('Giữ lại ít nhất một từ.')
+  if(confirm('Xóa từ '+s.words[i][0]+' khỏi kho?')){s.words.splice(i,1);w=0;render()}
+}
+function mergeRows(rows){
+  let copy=s.words.slice(),n=0
+  for(let row of rows){
+    let r=cleanRow(row)
+    if(!r[0]||!r[2]||norm(r[0])==='english')continue
+    let i=copy.findIndex(a=>r[18]&&a[18]===r[18])
+    if(i<0)i=copy.findIndex(a=>norm(a[0])===norm(r[0]))
+    let old=copy[i]||lookup(r[0])||[]
+    r=r.map((x,j)=>x||old[j]||'');r[18]||=uid()
+    if(i<0)copy.push(r);else copy[i]=r
+    n++
+  }
+  if(new Set(copy.map(a=>norm(a[0]))).size!==copy.length)throw Error('ID và từ bị trùng. Hãy kiểm tra bảng.')
+  s.words=copy;save();return n
+}
+function pasteSheet(){
+  pop('Dán từ Google Sheets','<p>Thứ tự nhanh: English, Vietnamese, IPA, Example. Hoặc dán cả hàng tiêu đề theo mẫu Vocabulary.tsv.</p><textarea id="rows"></textarea>'+btn('Nhập từ','pasteRows()','primary')+'<p id="status"></p>')
+}
+function pasteRows(){
+  let rows=$('#rows').value.split(/\r?\n/).map(a=>a.split('\t'))
+  let h=rows[0].map(a=>a.trim().replace(/^\uFEFF/,''))
+  let mapped=h.includes('English')&&h.includes('Vietnamese')?rows.slice(1).map(a=>fields.map(k=>a[h.indexOf(k)])):rows.map(([t,v,p,e])=>[t,p,v,e])
+  try{let n=mergeRows(mapped);$('dialog').close();render();msg(n+' dòng đã nhập')}catch(e){$('#status').textContent=e.message}
+}
+function exportSheet(){
+  download('Vocabulary.tsv','\uFEFF'+[fields,...s.words.map(cleanRow)].map(a=>a.map(x=>x.replace(/[\r\n\t]/g,' ').replace(/^([=+@-])/,"'$1")).join('\t')).join('\n'),'text/tab-separated-values')
+}
+function fav(i){
+  let t=s.words[i][0];s.favorites=s.favorites.includes(t)?s.favorites.filter(x=>x!==t):s.favorites.concat(t);save();filterWords()
+}
+function filterWords(){
+  if(!$('#list'))return
+  $('#list').innerHTML=s.words.map((a,i)=>{
+    let [t,p,v,e,l,c]=a,r=progress(t),f=s.favorites.includes(t)
+    if(!norm(a.join(' ')).includes(norm($('#search').value))||($('#topic').value&&c!==$('#topic').value)||($('#lev').value&&l!==$('#lev').value)||($('#fav').checked&&!f)||($('#master').value&&+$('#master').value!==r.level))return ''
+    return `<div class="item"><div class="row flex"><div><b>${esc(t)}</b>　<small>${esc(p)} · ${esc(l)} · ${esc(c)}</small><br>${esc(v)}</div><div>${btn(f?'★':'☆','fav('+i+')','plain')+btn('UK','speak('+i+')','soft')+btn('US','speak('+i+',true)')+btn('Sửa','editWord('+i+')')+btn('Xóa','removeWord('+i+')','plain')}</div></div>
+    <details><summary>Mức ${r.level}/5 · ${r.level?'Ôn '+new Date(r.due).toLocaleDateString('vi-VN'):'Chưa học'}</summary><p>${esc(e)}</p>${fields.slice(7,14).map((x,j)=>a[j+7]?'<p>'+x+' · '+esc(a[j+7])+'</p>':'').join('')}${esc(a[17])}</details></div>`
+  }).join('')||'<p>Không tìm thấy từ phù hợp.</p>'
+}
+const selectFilter=(id,label,arr)=>'<select id="'+id+'" aria-label="'+label+'"><option value="">'+label+'</option>'+options(arr)+'</select>'
+function vocab(){
+  return group('Kho từ · '+s.words.length,'<p class="line flex">'+btn('+ Thêm từ','editWord()','primary')+btn('Dán Google Sheets','pasteSheet()')+btn('Xuất TSV','exportSheet()')+btn('Đồng bộ','go(9)')+btn('Luyện tập','go(5)','soft')+'</p><div oninput="filterWords()"><input id="search" placeholder="Tìm từ, nghĩa hoặc ví dụ…"><div class="field">'+selectFilter('topic','Mọi chủ đề',topics())+selectFilter('lev','Trình độ',band)+selectFilter('master','Mức ghi nhớ',[0,1,2,3,4,5])+'<label><input type="checkbox" id="fav"> Yêu thích</label></div></div><div id="list"></div>')
+}
+let flipped=false,reverse=false
+function cards(){
+  let a=s.words[w],back=flipped!==reverse
+  return group('Thẻ nhớ · '+(w+1)+' / '+s.words.length,`<div class="center"><p>${btn('Đảo chiều','reverse=!reverse;flipped=false;render()')+btn('Trộn','w=Math.floor(Math.random()*s.words.length);flipped=false;render()')}</p>
+    <div class="soft" style="padding:36px 12px;border-radius:22px;cursor:pointer" onclick="flipped=!flipped;render()">
+    <div class="big">${esc(back?a[2]:a[0])}</div>${!back?esc(a[1]):esc(a[6])}
+    ${flipped?'<h3>'+esc(reverse?a[2]:a[0])+'</h3><p>'+esc(a[3])+'</p>':''}</div>
+    <p>${btn('Nghe','speak(w)')+btn('Chậm','speak(w,false,.65)')+btn('Lật thẻ','flipped=!flipped;render()','soft')}</p>
+    ${btn('Chưa nhớ','rate(false)')+btn('Đã nhớ','rate(true)','primary')}<p><small>Phím cách để lật · Phím trái hoặc phải để chuyển thẻ.</small></p></div>`)
+}
+function rate(ok){mark(s.words[w][0],ok);w=(w+1)%s.words.length;flipped=false;render()}
+document.addEventListener('keydown',e=>{
+  if(page!==6||$('dialog').open||!['ArrowLeft','ArrowRight',' '].includes(e.key))return
+  e.preventDefault()
+  if(e.key===' ')flipped=!flipped
+  else{w=(w+s.words.length+(e.key==='ArrowLeft'?-1:1))%s.words.length;flipped=false}
+  render()
+})
+
+</script>
+<script>
+const code=n=>'Q'+String(n).padStart(2,'0')+' · '+types[n-1]
+const skill=n=>n<=15?'Từ vựng':n<=23?'Ngữ pháp':n<=32?'Viết':n<=35?'Nghe':n<=38?'Nói':'Đọc'
+function pool(words=s.words){
+  const out=[]
+  function push(n,p,a,c=[],why='',sound='',word='',alt='',img=''){
+    if(!a||!p)return
+    let choices=c.length?[...new Set([a,...shuffle(c.filter(x=>x&&norm(x)!==norm(a))).slice(0,3)])]:[]
+    out.push({n,p,a,choices:choices.length>1?choices:[],why,sound,word,alt,img,open:[20,21,26,27,28,29,30,31,32,36,37,38].includes(n)})
+  }
+  for(let x of words){
+    let [t,ipa,v,e,l,topic,emoji,syn,ant,fam,col]=x
+    let vals=j=>s.words.map(y=>y[j]).filter(Boolean)
+    let add=(n,p,a,c=[],sound='',img='')=>push(n,p,a,c,[v,ipa,e].filter(Boolean).join(' · '),sound,t,'',img)
+    add(1,t,v,vals(2));add(2,v,t,vals(0));add(3,v,t);add(4,'Nghe và chọn từ',t,vals(0),t);add(5,'Nghe và viết lại từ',t,[],t)
+    if(emoji||safeURL(x[14]))add(6,emoji||'Nhìn hình',t,vals(0),'',x[14])
+    const pairs=[x,...shuffle(s.words.filter(z=>z!==x)).slice(0,2)]
+    let meanings=shuffle(pairs.map(y=>y[2]))
+    add(7,pairs.map((y,i)=>i+1+'. '+y[0]).join(' · ')+'\n'+meanings.map((y,i)=>'ABC'[i]+'. '+y).join(' · ')+'\nNhập các chữ cái theo thứ tự, ví dụ BAC.',pairs.map(y=>'ABC'[meanings.indexOf(y[2])]).join(''))
+    add(8,t.replace(/[aeiou]/gi,'_')+' · '+v+' (viết cả từ)',t)
+    add(9,shuffle(t.split('')).join(' ')+' · '+v,t)
+    if(syn)add(10,t,syn,vals(7))
+    if(ant)add(11,t,ant,vals(8))
+    if(fam)add(12,'Chọn từ cùng họ với '+t,fam,vals(9))
+    if(col){add(13,'Chọn cụm từ phù hợp với “'+(phrases[col]||v)+'”?',col,vals(10));add(24,(phrases[col]||v)+' · '+col.split(' ').map(y=>y===t?t:y[0]+'…').join(' '),col)}
+    if(e&&e.toLowerCase().includes(t.toLowerCase()))add(14,e.replace(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),'___')+' · '+v,t,vals(0))
+    if(ipa)add(15,ipa,t,vals(0))
+    if(e){add(25,shuffle(e.split(' ')).join(' / '),e);add(35,'Nghe chép cả câu',e,[],e);add(36,e,e,[],e)}
+    add(37,t,t,[],t)
+  }
+  for(let [n,p,a,c,why,alt] of drills)push(n,p,a,c?c.split('|'):[],why,n===33||n===34?why:'','',alt)
+  for(let [t,v,h,a] of q){push(26,v+'\n'+h.replaceAll('|',' · '),a,[],t);push(27,v,a,[],t)}
+  return out
+}
+function quizHome(){
+  let r=s.round
+  if(r)return r.finished?results(r):question(r)
+  let filters='<div class="field">'+selectFilter('qt','Chủ đề từ vựng',topics())+selectFilter('ql','CEFR từ vựng',band)+
+  '<select id="scope">'+options(['Tất cả','Từ mới','Đến hạn','Từ khó','Yêu thích','Từ đã học'])+'</select></div>'
+  return group('Quiz Center · 40 dạng bài',`<p>${btn('Smart Quiz · 50 câu','quick()','primary')} ${btn('Ôn lỗi sai','go(7)','soft')}</p>
+  <form id="setup" onsubmit="event.preventDefault();launch()">
+  <label>Dạng câu hỏi<select id="kind" style="display:block;width:100%"><option value="0">Trộn tất cả</option>${types.map((t,i)=>'<option value="'+(i+1)+'">'+code(i+1)+'</option>').join('')}</select></label>
+  <div class="field"><label>Chế độ<select id="practice">${options(['Practice','Learn','Test'])}</select></label>
+  <label>Số câu tối đa<select id="size">${options([5,10,15,20,30,50,100],10)}</select></label>
+  <label>Giây mỗi câu · 0 là tự do<select id="secs">${options([0,15,30,60,120,300])}</select></label></div>
+  ${filters}<small>Bộ lọc chủ đề, cấp độ và trạng thái chỉ áp dụng cho bài sinh từ kho từ. Số câu phụ thuộc dữ liệu phù hợp. Bài mở cần tự đánh giá.</small>
+  <div class="field"><label><input id="mixed" type="checkbox" checked> Đảo câu</label><label><input id="mixans" type="checkbox" checked> Đảo lựa chọn</label><label><input id="beep" type="checkbox" checked> Âm báo</label><label><input id="hints" type="checkbox" checked> Gợi ý khi luyện</label></div>
+  <button class="primary">Bắt đầu</button></form>`)+group('Ôn theo kỹ năng', [1,16,24,33,36,39].map((n,i)=>btn(skill(n),'bySkill('+n+')')).join(' '))+group('Ngữ pháp',drills.filter(d=>d[0]<24).map(d=>'<details><summary>'+esc(d[1])+'</summary>'+esc(d[2]+' · '+d[4])+'</details>').join(''))
+}
+function bySkill(n){begin(shuffle(pool().filter(x=>skill(x.n)===skill(n))).slice(0,10))}
+function launch(){
+  let index=$('#scope').selectedIndex
+  let words=s.words.filter(x=>{
+    let r=progress(x[0])
+    return (!$('#qt').value||x[5]===$('#qt').value)&&(!$('#ql').value||x[4]===$('#ql').value)&&[true,!r.level,r.due<=Date.now(),r.fails>=3,s.favorites.includes(x[0]),r.level>0][index]
+  })
+  let k=+$('#kind').value
+  let a=pool(words).filter(x=>k?x.n===k:!($('#qt').value||$('#ql').value||index)||x.word)
+  begin(($('#mixed').checked?shuffle(a):a).slice(0,+$('#size').value),+$('#secs').value,$('#practice').value,$('#mixans').checked,$('#beep').checked,$('#hints').checked)
+}
+function quick(){
+  if(s.round)return go(5)
+  let a=shuffle(pool()),b=[]
+  for(let [n,f] of [[10,x=>x.n<16&&!progress(x.word).level],[10,x=>x.word&&progress(x.word).due<=Date.now()],[5,x=>s.mistakes.some(y=>y.p===x.p)],[5,x=>skill(x.n)==='Ngữ pháp'],[5,x=>x.n===13],[5,x=>x.n===26],[5,x=>x.n===35],[5,x=>[19,20,21,28,29,30].includes(x.n)],[50,x=>x.n<31]]){
+    b.push(...a.filter(x=>!b.includes(x)&&f(x)).slice(0,Math.min(n,50-b.length)))
+  }
+  begin(shuffle(b))
+}
+function begin(items,secs=0,style='Practice',mix=true,sound=true,hints=true){
+  if(!items.length)return msg('Chưa có câu phù hợp. Hãy đổi bộ lọc hoặc thêm từ.')
+  if(s.round&&!confirm('Thay lượt hiện tại bằng lượt mới?'))return
+  s.round={items:items.map(x=>({...x,choices:mix?shuffle(x.choices):[...x.choices].sort()})),i:0,answers:[],secs,style,sound,hints,deadline:secs?Date.now()+secs*1000:0}
+  go(5)
+}
+function question(r){
+  let x=r.items[r.i],a=r.answers[r.i],testMode=r.style==='Test',spoken=[36,37,38].includes(x.n)
+  return group(code(x.n),`<div class="row"><p>${r.style} · Câu ${r.i+1}/${r.items.length}</p><b class="timer" id="qtimer"></b></div><progress max="${r.items.length}" value="${r.i+1}"></progress>
+  <div class="prompt pre">${esc(x.p)}</div>${safeURL(x.img)?'<img style="max-width:240px" src="'+safeURL(x.img)+'" alt="Đoán từ">':''}
+  ${x.sound?btn(I(5)+'Nghe','say(s.round.items[s.round.i].sound)','soft'):''}
+  ${spoken?recorder():''}
+  ${a?feedbackBox(a):x.choices.length?x.choices.map((v,i)=>btn(esc(v),'submitQuiz('+i+')','choice')).join(''):'<textarea id="qa" placeholder="Nhập câu trả lời hoặc ghi chú…" oninput="s.round.draft=this.value;save()">'+esc(r.draft)+'</textarea>'+btn('Nộp câu','submitQuiz()','primary')}
+  ${!a&&!testMode&&r.hints&&!x.open?btn('Gợi ý','s.round.help=true;render()','plain'):''}
+  ${r.help&&!a?'<p>'+esc(r.style==='Learn'?x.a:x.a.slice(0,1)+'…')+'</p>':''}
+  ${a?btn('Tiếp tục','advance()','primary'):btn('Bỏ qua','submitQuiz(-1)','plain')}
+  
+  <hr>${btn('Kết thúc lượt','finishQuiz()','plain')}`)
+}
+function feedbackBox(a){
+  return '<div class="'+(a.ok===true?'good':a.ok===false?'bad':'soft')+'"><p>'+esc(a.ok===null?'Đối chiếu và tự đánh giá':a.ok?'Chính xác':'Cần ôn lại')+'</p><p>Bạn trả lời · '+esc(a.input||'—')+'</p><b>'+esc(a.x.a)+'</b><p>'+esc(a.x.why)+'</p></div>'
+}
+function tone(ok){
+  try{let c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.frequency.value=ok?760:210;g.gain.value=.045;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.13);o.onended=()=>c.close()}catch{}
+}
+function submitQuiz(i){
+  let r=s.round,x=r.items[r.i]
+  if(r.answers[r.i])return
+  if(page===5&&recording&&i!==-1)return msg('Dừng ghi âm trước khi nộp.')
+  if(recording&&page===5)stopRec(false)
+  if(r.deadline&&Date.now()>=r.deadline)i=-1
+  let input=i===-1?'':i==null?r.draft||'':x.choices[i]
+  if(i!==-1&&!input.trim()&&![36,37,38].includes(x.n))return msg('Nhập đáp án hoặc chọn Bỏ qua.')
+  let ok=i===-1?false:x.open?null:[x.a,x.alt].some(v=>v&&norm(v)===norm(input))
+  r.answers.push({x,input,ok,help:!!r.help});r.deadline=0
+  if(r.style==='Test')advance()
+  else{if(r.sound&&ok!==null)tone(ok);render()}
+}
+function advance(){
+  let r=s.round
+  if(!r.answers[r.i])return
+  if(r.i+1===r.items.length)return finishQuiz(true)
+  r.i++;r.draft='';r.help=false;r.deadline=r.secs?Date.now()+r.secs*1000:0;render()
+}
+function finishQuiz(auto=false){
+  let r=s.round
+  if(r.finished||(!auto&&!confirm('Kết thúc và tổng kết các câu đã nộp?')))return
+  if(recording&&page===5)stopRec(false)
+  r.finished=true;r.deadline=0
+  for(let a of r.answers)if(a.ok!==null)logAnswer(a)
+  render()
+}
+function logAnswer(a){
+  let x=a.x
+  mark(x.word,a.ok,[14,25,35].includes(x.n),a.help)
+  let k=s.mistakes.findIndex(y=>y.n===x.n&&y.p===x.p&&y.a===x.a)
+  if(!a.ok){
+    let err={...x,wrong:a.input,times:(s.mistakes[k]?.times||0)+1,date:today()}
+    if(k===-1)s.mistakes.unshift(err);else s.mistakes[k]=err
+  }else if(k!==-1&&!a.help)s.mistakes.splice(k,1)
+  s.history.push({n:x.n,ok:a.ok,date:today(),self:!!x.open})
+}
+function selfRate(i,v){
+  let a=s.round.answers[i]
+  if(a.ok!==null)return
+  a.ok=v;logAnswer(a);render()
+}
+function results(r){
+  let a=r.answers.filter(x=>x.ok!==null)
+  return group('Kết quả Quiz',`<p>${a.filter(x=>x.ok).length}/${a.length} đúng trong số đã đánh giá · ${r.answers.length-a.length} cần tự chấm · ${r.items.length-r.answers.length} chưa làm</p>
+  ${btn('Lưu và đóng','closeQuiz()','primary')+btn('Ôn lỗi','go(7)')}
+  ${r.answers.map((x,i)=>'<p><b>'+esc(x.x.p)+'</b></p>'+feedbackBox(x)+(x.ok===null?btn('Đạt','selfRate('+i+',true)')+btn('Cần ôn','selfRate('+i+',false)'):'')).join('')}`)
+}
+function closeQuiz(){
+  s.saved.unshift({title:'Quiz · '+s.round.style,date:today(),body:s.round.answers.map(a=>code(a.x.n)+' · '+a.x.p+'\n'+a.input+'\nMẫu: '+a.x.a+' · '+(a.ok===null?'Chưa chấm':a.ok?'Đúng':'Sai')).join('\n\n')})
+  delete s.round;render()
+}
+function errors(){
+  return group('Sổ lỗi · '+s.mistakes.length,btn('Luyện lại','begin(s.mistakes.map(({wrong,times,date,...x})=>x))','primary')+s.mistakes.map(x=>'<div class="item"><small>'+code(x.n)+' · '+x.times+' lần · '+esc(x.date)+'</small><p>'+esc(x.p)+'</p><span class="bad">'+esc(x.wrong||'Bỏ qua')+'</span> '+esc(x.a)+'<p>'+esc(x.why)+'</p></div>').join(''))+group('Nhận xét đã lưu',s.reports.map(x=>'<details><summary>'+esc(x.date+' · '+x.title)+'</summary><p class="pre">'+esc(x.text)+'</p></details>').join('')||'Chưa có bài được nhận xét.')
+}
+function stats(){
+  let streak=0,d=new Date()
+  while(s.minutes[d.toLocaleDateString('sv-SE')]){streak++;d.setDate(d.getDate()-1)}
+  let weekHistory=s.history.filter(x=>x.date>=date(-week*7).toLocaleDateString('sv-SE'))
+  let scores=[...new Set(types.map((_,i)=>skill(i+1)))].map(k=>{
+    let a=weekHistory.filter(x=>skill(x.n)===k)
+    return [k,a.filter(x=>x.ok).length,a.length]
+  })
+  let weak=scores.filter(x=>x[2]).sort((a,b)=>a[1]/a[2]-b[1]/b[2])[0]
+  return summaryCard()+group('Tiến độ tuần này','<p>'+streak+' ngày liên tục · '+s.words.filter(x=>progress(x[0]).level>0).length+' từ đã học · '+s.history.length+' lượt trả lời tích lũy</p>'+scores.map(([k,n,total])=>'<p>'+k+' · '+n+'/'+total+(total?' · '+Math.round(n/total*100)+'%':'')+'</p><progress value="'+n+'" max="'+(total||1)+'"></progress>').join('')+'<p>Gồm '+weekHistory.filter(x=>x.self).length+' câu tự chấm. '+(weak?'Ưu tiên ôn '+weak[0]+'.':'')+'</p>')+
+    group('Số phút mở trang ở cửa sổ đang dùng',days.map((k,i)=>{let m=s.minutes[date(i-week*7).toLocaleDateString('sv-SE')]||0;return '<p>'+k+' · '+m+' phút</p><progress value="'+m+'" max="'+Math.max(120,m)+'"></progress>'}).join(''))
+}
+function timeText(t){let n=Math.max(0,Math.ceil((t-Date.now())/1000));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
+function tick(){
+  let r=s.round
+  if(r?.deadline&&!r.finished){
+    if($('#qtimer')){$('#qtimer').textContent=timeText(r.deadline);if(r.deadline-Date.now()<10000)$('#qtimer').style.color='#b12332'}
+    if(Date.now()>=r.deadline)submitQuiz(-1)
+  }
+  if(s.mock?.deadline){
+    if($('#mtimer'))$('#mtimer').textContent=timeText(s.mock.deadline)
+    if(Date.now()>=s.mock.deadline)endPart(true)
+  }
+}
+setInterval(tick,1000)
+
+</script>
+<script>
+let recording=false,rec,blob,url,until,stream,refText='',transcript=''
+function say(t,us=false,rate=.91){
+  if(!window.speechSynthesis)return msg('Cần trình duyệt hỗ trợ đọc văn bản.')
+  speechSynthesis.cancel()
+  let u=new SpeechSynthesisUtterance(t)
+  u.lang=us?'en-US':'en-GB';u.rate=rate
+  u.voice=speechSynthesis.getVoices().find(v=>v.lang===u.lang)||null
+  u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))msg('Hãy cài giọng đọc tiếng Anh trên thiết bị.')}
+  speechSynthesis.speak(u)
+}
+function recorder(){
+  return '<p>'+btn(recording?'Dừng ghi':'Thu âm','recordToggle()','primary')+' '+btn('Nhận diện lời nói','recognize()')+'</p><div id="player"></div><p id="trans">'+esc(transcript)+'</p><small>Bản ghi gần nhất chỉ nằm trong bộ nhớ tạm. Tải xuống trước khi ghi tiếp. Nhận diện lời nói có thể dùng dịch vụ trực tuyến của trình duyệt.</small>'
+}
+function voice(){
+  return group('Phát âm · Nghe và nói lại','<p><label>Văn bản mẫu<input id="ref" value="'+esc(refText||s.words[w][0])+'" oninput="refText=this.value"></label></p>'+btn('UK',"say($('#ref').value)")+btn('US',"say($('#ref').value,true)")+btn('Chậm',"say($('#ref').value,false,.65)")+
+    recorder()+'<p id="score"></p><small>Nhận diện lời nói để đối chiếu văn bản, không chấm điểm phát âm.</small>')
+}
+function updatePlayer(){
+  if(!$('#player')||!blob)return
+  $('#player').innerHTML='<small>Bản thu gần nhất trên trang</small><audio controls src="'+url+'"></audio><a href="'+url+'" download="BrightPen.'+(blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm')+'">Tải bản thu</a>'
+}
+async function recordToggle(){
+  if(recording)return stopRec()
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true})
+    let chunks=[]
+    rec=new MediaRecorder(stream)
+    rec.ondataavailable=e=>chunks.push(e.data)
+    rec.onstop=()=>{
+      if(url)URL.revokeObjectURL(url)
+      blob=new Blob(chunks,{type:chunks[0]?.type||'audio/webm'})
+      url=URL.createObjectURL(blob);updatePlayer()
+    }
+    rec.start();recording=true;until=setTimeout(stopRec,page===11?55000:900000)
+    render()
+  }catch{stopRec();msg('Kiểm tra quyền micro và dùng HTTPS hoặc localhost.')}
+}
+function stopRec(refresh=true){
+  clearTimeout(until)
+  if(rec?.state==='recording')rec.stop()
+  stream?.getTracks().forEach(t=>t.stop())
+  recording=false
+  if(refresh&&$('#player'))render()
+}
+function recognize(){
+  if(recording)return msg('Dừng bản thu trước khi nhận diện.')
+  let R=window.SpeechRecognition||window.webkitSpeechRecognition
+  if(!R)return msg('Trình duyệt này chưa hỗ trợ nhận diện.')
+  if(!confirm('Cho phép trình duyệt nhận diện giọng nói trực tiếp? Âm thanh có thể được xử lý trực tuyến.'))return
+  let r=new R();r.lang='en-US'
+  r.onresult=e=>{transcript=e.results[0][0].transcript;if($('#trans'))$('#trans').textContent=transcript
+    if($('#qa')){$('#qa').value=transcript;s.round.draft=transcript;save()}
+    if($('#ref'))$('#score').textContent=norm(transcript)===norm($('#ref').value)?'Khớp lời mẫu.':'Hãy so sánh bản chép với lời mẫu.'}
+  r.onerror=()=>msg('Chưa nhận diện được. Thử lại hoặc dùng bản thu.')
+  r.start()
+}
+
+</script>
+<script>
+// Mỗi khối gồm bài đọc/nghe và câu hỏi. Đáp án đứng đầu, sau đó là ba phương án nhiễu.
+const texts=[
+`Welcome to Green Lane Library. Our summer reading club begins on Monday, not Tuesday as stated on the old poster. We meet at nine in the morning in the garden, or in room six if it rains. Joining is free, but you must bring a student card. Our first book is a travel diary. The author will visit in August. To reserve a seat, email the library by Friday. The café is closed for repairs, so please bring water. You may borrow two books at a time. The club runs for eight weeks. We will finish with a book exchange.
+Which day does the club start?|Monday|Tuesday|Friday|Sunday
+Where does it normally meet?|The garden|Room six|The café|The hall
+What time does it start?|9 am|9 pm|8 am|6 pm
+What must members bring?|Student card|Passport|Notebook|Ticket
+What is the first book?|Travel diary|Novel|Poetry collection|Guidebook
+When will the writer visit?|August|May|June|October
+How do people book?|Email|Phone|Post|In person
+What is the deadline?|Friday|Sunday|Tuesday|Monday
+Why is the café closed?|Repairs|A holiday|Staff shortage|A private event
+How long does the club last?|Eight weeks|Six weeks|Two weeks|A year
+What ends the programme?|A book exchange|An exam|A picnic|A trip
+Where will members meet in rain?|Room six|Garden|Café|Room two
+How many books can a member borrow at once?|Two|Six|Eight|One
+What does membership cost?|Nothing|Two dollars|Six dollars|Nine dollars
+Which drink should members bring?|Water|Tea|Coffee|Juice`,
+`Our cycling tour starts at North Station on Saturday. The earlier plan to leave from the museum was cancelled because the road is closed. Please arrive at seven fifteen for a safety talk. We leave at eight. The ride covers twenty kilometres and includes a lunch stop by the lake. Helmets are compulsory and are included in the ten dollar fee. Bring your own lunch. The route passes a farm before reaching the lake. We return by train at four. The guide, Maya, will wear a yellow jacket. Anyone under sixteen must ride with an adult. Heavy rain will move the ride to Sunday.
+Where does the ride start?|North Station|The museum|The lake|A farm
+Why did the start change?|Road closure|Rain|Cost|Late trains
+When should riders arrive?|7:15|8:00|7:50|8:15
+What happens before departure?|Safety talk|Lunch|A train ride|A race
+How far is the ride?|20 km|10 km|16 km|40 km
+Where is lunch?|By the lake|At a farm|At the museum|On the train
+What is included?|Helmet|Lunch|Jacket|Shoes
+How much does the tour cost?|Ten dollars|Four dollars|Twenty dollars|Free
+How will riders return?|By train|By bike|By bus|By boat
+How can the guide be recognised?|Yellow jacket|Red hat|Blue shirt|Green bicycle
+Who needs an adult companion?|Riders under 16|All riders|Only beginners|Nobody
+When is the backup ride?|Sunday|Friday|Monday|Tuesday
+What comes before the lake?|A farm|A cinema|A bridge|A tower
+When do cyclists leave the station?|8 am|4 pm|7:15 am|Noon
+Who provides lunch?|Each rider|Maya|The station|A farmer`,
+`Last spring, two biology students compared temperatures on three streets near campus. They expected the widest street to be coolest, but the street with mature trees had the lowest afternoon readings. They measured air temperature at noon and at four each day for six weeks. They used identical digital sensors placed two metres above the pavement. During the first week a sensor failed, so those data were excluded. The average difference between the greenest and least shaded streets was three degrees. Traffic was not measured. The students therefore avoided claiming that trees alone caused the difference. They recommended a longer study in winter and asked residents to help record traffic. A local school offered volunteers. The city funded new equipment but declined to close any roads.
+Who led the investigation?|Biology students|City engineers|School teachers|Drivers
+When did the project begin?|Spring|Winter|Summer|Autumn
+How many streets were studied?|Three|Two|Four|Six
+Which street was coolest in the afternoon?|The one with mature trees|The widest|The busiest|The newest
+What instrument was used?|Digital sensors|Traffic cameras|Paper maps|Clocks
+How often were readings taken each day?|Twice|Once|Four times|Hourly
+How long did the study run?|Six weeks|A year|Two months|Three days
+Why exclude the first week?|Equipment failure|A strike|Traffic|Heavy rain
+What was the mean difference?|Three degrees|Two degrees|Six degrees|Four degrees
+Which variable was omitted?|Traffic|Temperature|Time|Location
+Why avoid a causal claim?|Other factors might matter|No trees were found|All streets were identical|The results were secret
+What was suggested next?|A winter study|A shorter study|Road closures|A new campus
+Who offered volunteers?|A local school|A hospital|A shop|The city council
+What did the city pay for?|Equipment|New roads|Trees|Salaries
+How high were the sensors?|Two metres|Three metres|Four metres|At ground level`,
+`Today we will look at a language exchange project in a coastal town. A college launched it in September to help new residents practise English. Each group had four learners and one volunteer. Meetings moved from a noisy market to a quiet community centre after the first month. Learners chose the topics, while volunteers prepared picture cards. The most popular topic was transport. Initially the team counted attendance, but later it also collected audio diaries with permission. Participants recorded one minute every Friday. Independent teachers compared early and late samples without knowing their dates. They noticed fewer long pauses, but accuracy changed little. Since there was no comparison group, the organisers could not isolate the effect of the meetings. The next phase will include a second town and evening sessions for shift workers.
+Who started the project?|A college|A bank|A market|A school
+When was it launched?|September|January|June|December
+How many learners were in each group?|Four|Five|One|Six
+Why was the venue changed?|Noise|Cost|Distance|Rain
+Who chose the topics?|Learners|Volunteers|Teachers|Employers
+Which topic was most popular?|Transport|Food|Employment|Housing
+What was initially counted?|Attendance|Errors|Pauses|Cards
+How often were diaries recorded?|Weekly|Daily|Monthly|Twice a year
+What did the teachers notice?|Fewer long pauses|More mistakes|Perfect accuracy|Longer meetings
+What limited the conclusions?|No comparison group|No volunteers|No permission|No recordings
+Why add evening sessions?|To include shift workers|To reduce noise|To save money|To attract tourists
+Where did meetings move?|Community centre|Market|School|Bank
+What did volunteers prepare?|Picture cards|Audio diaries|Books|Meals
+What information was hidden from teachers?|Recording dates|The language|The task|The town
+Which aspect changed little?|Accuracy|Number of pauses|Venue|Data collection`]
+texts.push(
+`A workshop for broken objects
+When the town of Marlow opened a repair café, its council expected visitors to bring household appliances. In fact, torn clothes accounted for nearly half the items in the first quarter. The organisers responded by inviting two retired tailors to join the original team of engineers. Visitors were required to stay with their possessions and learn each step. This slowed the queue but reflected the organisers’ belief that skills should circulate as freely as tools.
+A local bakery donated the room on the first Saturday of each month. Replacement parts were charged at cost, while advice remained free. After six months the team began weighing repaired items to estimate waste avoided. This calculation assumed that every repaired object would otherwise have been discarded. A later survey challenged that assumption: some owners would have stored broken items indefinitely. The council now reports the number of completed repairs alongside the weight estimate. Its next aim is to train teenagers to maintain bicycles.
+What did the council initially expect?|Household appliances|Bicycles|Books|Clothes
+What was particularly common?|Torn clothes|Broken radios|Old computers|Chairs
+Which workers joined later?|Retired tailors|Bakers|Engineers|Teachers
+Why must visitors stay?|To learn skills|To serve food|To prevent theft|To collect money
+What was a cost of participation in repairs?|Longer waiting times|Expensive lessons|Fewer tools|Higher rent
+Who provided the space?|A bakery|A school|A customer|A tailor
+How often did the café operate?|Monthly|Every Saturday|Daily|Yearly
+What was charged for?|Parts|Advice|Entry|Training
+Why weigh repaired items?|To estimate avoided waste|To set prices|To calculate rent|To test scales
+What did the estimate assume?|All items would be discarded|All items were new|Parts were donated|Storage was expensive
+What challenged the estimate?|A survey|A fire|A price increase|A new law
+What extra measure is reported?|Completed repairs|Total profits|Queue length|Room size
+Who will receive cycle training?|Teenagers|Engineers|Tailors|Bakers
+Which statement best captures the project?|Repair can support learning|Repairs guarantee less waste|Only engineers can repair goods|Training is expensive`,
+`How a library tested quiet hours
+East Campus Library traditionally prohibited conversation throughout its building. As collaborative assignments became more common, students began holding discussions on the stairs, blocking access. In response, the library piloted separate zones for twelve weeks. Group tables were installed downstairs, where staff could answer questions, and individual desks remained upstairs. The top floor was reserved for silent reading at all times.
+To evaluate the change, librarians counted occupied seats every two hours and collected anonymous comments. Use of downstairs seats rose by a quarter, while upstairs occupancy remained stable. However, complaints about sound travelling through an open stairwell doubled. Rather than removing group tables, the team installed a glass partition and supplied felt pads for chair legs. The following month complaints declined. Because the exam period had ended by then, the librarians cautioned against attributing the entire decline to the alterations. They plan to repeat the observations during the next examination season. The student union has offered to fund additional lighting, a request made frequently in the comments.
+What was the initial policy?|No conversation anywhere|No group assignments|No silent study|No stairs
+Where did early discussions occur?|On the stairs|In the café|Outside campus|At the reception desk
+What problem resulted?|Blocked access|Higher costs|Less light|Fewer assignments
+How long was the pilot?|Twelve weeks|Two weeks|One year|Six months
+Where were group tables placed?|Downstairs|Upstairs|Outside|On the stairs
+Which area remained silent?|Top floor|Entrance|Ground floor|Stairwell
+How often were seats counted?|Every two hours|Once daily|Weekly|Twice monthly
+How much did downstairs use increase?|25 percent|50 percent|10 percent|100 percent
+What happened to upstairs use?|It stayed stable|It doubled|It fell sharply|It disappeared
+What carried sound between floors?|An open stairwell|Speakers|A window|An elevator
+Which change addressed noise?|A glass partition|New lighting|Extra tables|A ban on exams
+What else could explain the decline in complaints?|Exams had finished|The building closed|Fees increased|Staff left
+What is planned for the next exam period?|Repeat observations|Close the stairs|Remove desks|Stop monitoring
+What may the student union fund?|Lighting|Chairs|Textbooks|Staff salaries`,
+`Mapping a changing shoreline
+For decades, coastal planners relied on aerial photographs to monitor a narrow strip of sand near Port Elin. Photographs were costly and taken only once every five years. In 2018, a geographer proposed a cheaper supplement. Walkers could place their phones in a fixed metal bracket on the pier, photograph the coast and upload the image to a public archive. A small sign showed the correct orientation.
+Early submissions often included fog or spray. Volunteers therefore screened the images before software traced the waterline. Each usable photograph was matched to a tide record, since a high tide could make the beach appear narrower without any lasting loss of sand. By the third year the archive contained more than two thousand useful images. Most were taken on sunny weekends, leaving gaps during storms when erosion could be fastest.
+To address the bias, the port authority added an automatic camera powered by sunlight. Its images remained separate from the public archive for comparison. The researchers stress that neither source measures underwater changes. Divers now survey the seabed twice a year. Combining these observations has helped planners identify vulnerable areas, although no decision has yet been made about building a sea wall.
+What was the original information source?|Aerial photographs|Divers|Phone videos|Satellite messages
+How frequently were early photos taken?|Every five years|Daily|Every year|Monthly
+Who proposed public participation?|A geographer|A diver|A photographer|A mayor
+What kept phones in position?|A metal bracket|A rope|A wooden shelf|A glass screen
+Where was the bracket placed?|On the pier|On the seabed|In a park|On a roof
+Why were photographs screened?|Some had poor visibility|They were expensive|They were all old|They lacked colour
+What did software identify?|The waterline|The wind speed|Visitors|The sea wall
+Why consult tide data?|To distinguish temporary changes|To count walkers|To predict sunshine|To measure costs
+How many useful images existed by year three?|Over 2000|Exactly 200|Under 100|Five
+When were data especially scarce?|During storms|On sunny weekends|In daylight|In summer
+How was the automatic camera powered?|Solar energy|Wind|Waves|Diesel
+What limitation affected both sources?|No underwater observations|No images in sunlight|High purchase costs|Inconsistent orientation
+How often do divers visit?|Twice yearly|Every weekend|Daily|Once in five years
+What remains undecided?|Building a sea wall|Installing a camera|Collecting tide data|Recording photographs`,
+`Community gardens in a dry climate
+Residents converted a former car park into a garden in 2021. Soil tests revealed contamination, so vegetables were grown in raised beds filled with imported soil. A restaurant supplied vegetable scraps for compost. Initially, gardeners watered at midday, when many volunteers took a lunch break. A summer drought prompted a switch to early morning watering. Rain barrels were connected to a neighbouring warehouse roof, and straw was spread over the beds to reduce evaporation.
+Water purchases fell by a third in the second season. However, the gardeners had also replaced thirsty crops with beans, making it difficult to measure the effect of any single intervention. The group now records water use separately for each bed. Children from the nearest school are helping label plants. Surplus produce goes to a community kitchen, while seeds are stored for the following year.
+What occupied the site before?|A car park|A school|A restaurant|A warehouse
+Why use raised beds?|Contaminated soil|Flooding|A legal ban|Too little space
+What did a restaurant supply?|Vegetable scraps|Seeds|Water|Straw
+When was watering originally done?|Midday|Early morning|Midnight|Sunset
+What triggered the schedule change?|Drought|A new school|Traffic|A roof repair
+Why spread straw?|To reduce evaporation|To attract birds|To improve access|To collect rain
+How far did water purchases fall?|One third|One half|One quarter|Two thirds
+What made the effects hard to separate?|Crops also changed|All records were lost|The garden closed|No water was used
+What do children do?|Label plants|Cook meals|Test soil|Install barrels
+Where does surplus food go?|A community kitchen|A shop|A farm|A warehouse`)
+const materials=texts.map(t=>{
+  let [passage,...rows]=t.split('\n')
+  let i=rows.findIndex(row=>row.includes('|'))
+  return {passage:[passage,...rows.slice(0,i)].join('\n'),questions:rows.slice(i).map(l=>l.split('|'))}
+})
+
+</script><script>
+const parts=['Listening','Reading','Writing','Speaking']
+const prompts=[
+ ['What do you do in your free time? How often do you read?','Your class has a small budget. Choose a trip, a workshop or a book fair. Explain why you reject the other two.','Discuss how technology changes education. Consider access, motivation and distraction. How should teachers respond?'],
+ ['Where do you study? What do you like about your hometown?','Prepare for one minute. Speak for one to two minutes about a skill you learned. Mention who helped you, what was difficult and why it was useful.','How should schools balance theory and practical skills? Will employers value different skills in the future?']
+]
+function mockHome(){
+  let m=s.mock,c=CONFIG.exams[m?m.e:s.e]
+  if(!m)return group('Thi thử · '+c.name,'<p>Đề luyện tự biên soạn. Bài đọc rút gọn, nghe bằng giọng tổng hợp, trắc nghiệm bốn lựa chọn. Cấu trúc câu hỏi và độ khó khác đề thi thật.</p>'+parts.map((p,i)=>'<p>'+p+' · '+c.minutes[i]+' phút · '+[c.listening.reduce((a,b)=>a+b)+' câu', '40 câu','2 bài','3 phần'][i]+'</p>').join('')+btn('Bắt đầu thi bốn kỹ năng','startMock()','primary')+'<p><small>Thời gian từng kỹ năng tính từ lúc bấm bắt đầu. Điểm thô cho hai phần đầu. Viết và Nói tự đánh giá. Bản thu cần tải xuống trước khi rời trang.</small></p>')+group('Các lượt đã thi',s.sessions.map(x=>'<p>'+esc(x)+'</p>').join('')||'Chưa có lượt thi.')+scorePanel()
+  if(m.part===4)return group('Hoàn thành · '+c.name,'<p>'+esc(m.summary)+'</p><p>Xem chi tiết trong Bài đã lưu. Điểm thô không quy đổi trực tiếp ra bậc hoặc band.</p>'+btn('Đóng','delete s.mock;render()','primary'))
+  let p=m.part,g=m.g
+  if(!m.deadline)return group(parts[p]+' · '+c.minutes[p]+' phút',btn('Bắt đầu phần này','startPart()','primary'))
+  let body=''
+  if(p<2){
+    let a=m.sets[p][g]
+    body='<div class="line flex">'+m.sets[p].map((x,i)=>btn('Phần '+(i+1),'s.mock.g='+i+';render()',g===i?'on':'')).join('')+'</div>'+
+    (p?'<p class="pre">'+esc(a.passage)+'</p>':btn('Phát bài nghe','say(s.mock.sets[0][s.mock.g].passage)','soft')+btn('Dừng','speechSynthesis.cancel()'))+
+    a.questions.map((x,i)=>'<div class="item"><b>'+(1+i)+'. '+esc(x.p)+'</b>'+x.opts.map((v,j)=>'<p><label><input style="width:auto" type="radio" name="r'+i+'" '+(x.pick===j?'checked':'')+' onchange="s.mock.sets['+p+']['+g+'].questions['+i+'].pick='+j+';save()"> '+esc(v)+'</label></p>').join('')+'</div>').join('')
+  }else if(p===2)body=[0,1].map((_,i)=>'<h3>Task '+(i+1)+' · '+(i?250:m.e?150:120)+' từ trở lên</h3><p>'+writingPrompt(i,m.e)+'</p><textarea rows="10" oninput="s.mock.essays['+i+']=this.value;this.nextElementSibling.textContent=count(this.value)+\' từ\';save()">'+esc(m.essays[i])+'</textarea><small>'+count(m.essays[i])+' từ</small>').join('<hr>')
+  else body=prompts[m.e].map((x,i)=>'<p>'+(i+1)+'. '+x+'</p>').join('')+recorder()+'<p>Tự rà soát phát âm, độ trôi chảy, từ vựng, ngữ pháp và mức độ trả lời đúng câu hỏi.</p>'
+  return group(c.name+' · '+parts[p],'<div style="position:sticky;top:8px;text-align:right"><b class="tag timer" id="mtimer"></b></div>'+body+btn('Nộp phần này','endPart()','primary'))
+}
+function makeSets(c){
+  return [c.listening,c.reading].map((sizes,p)=>sizes.map((size,i)=>{
+    let a=materials[4*p+i]
+    if(!a||a.questions.length<size)throw Error('Thiếu câu hỏi')
+    return {passage:a.passage,questions:a.questions.slice(0,size).map(([p,...opts])=>({p,a:opts[0],opts:shuffle(opts)}))}
+  }))
+}
+function startMock(){
+  s.mock={part:0,e:s.e,g:0,essays:['',''],scores:[],sets:makeSets(CONFIG.exams[s.e])}
+  startPart()
+}
+function startPart(){
+  let m=s.mock;m.g=0;m.deadline=Date.now()+CONFIG.exams[m.e].minutes[m.part]*60000;render();scrollTo(0,0)
+}
+function endPart(auto=false){
+  if(!auto&&!confirm('Nộp toàn bộ kỹ năng này, kể cả các phần chưa trả lời?'))return
+  let m=s.mock,p=m.part,c=CONFIG.exams[m.e]
+  m.deadline=0
+  if(recording&&page===8)stopRec()
+  window.speechSynthesis?.cancel()
+  let body=''
+  if(p<2){
+    let a=m.sets[p].flatMap(x=>x.questions)
+    let correct=a.filter(x=>x.opts[x.pick]===x.a).length
+    m.scores.push(parts[p]+' '+correct+'/'+a.length)
+    body=a.map(x=>x.p+'\n'+(x.opts[x.pick]||'—')+' · Đáp án '+x.a).join('\n\n')
+    a.forEach(x=>logAnswer({x:{n:p?39:33,p:x.p,a:x.a,choices:x.opts,why:'Thi thử · '+c.name,sound:p?'':m.sets[p].find(a=>a.questions.includes(x)).passage},input:x.opts[x.pick]||'',ok:x.opts[x.pick]===x.a}))
+  }else if(p===2)body=m.essays.map((v,i)=>'Task '+(i+1)+' · '+count(v)+' từ\n'+v).join('\n\n')
+  else body=prompts[m.e].join('\n')+'\nBản ghi chỉ lưu nếu đã tải riêng.'
+  s.saved.unshift({title:c.name+' · '+parts[p],date:today(),body})
+  m.part++
+  if(m.part===4){
+    m.summary=today()+' · '+c.name+' · '+m.scores.join(' · ')+' · Viết và Nói tự đánh giá.'
+    s.sessions.unshift(m.summary);delete m.sets
+  }
+  render();scrollTo(0,0)
+}
+
+function scorePanel(){
+  return group('Ước tính điểm tổng · '+test(),'<p>Nhập điểm từng kỹ năng theo thang '+(s.e?'0–9':'0–10')+', bước 0,5. Không nhập số câu đúng.</p><form onsubmit="event.preventDefault();estimate(this)"><div class="field">'+parts.map(x=>'<label>'+x+'<input type="number" min="0" step="0.5" max="'+(s.e?9:10)+'" required></label>').join('')+'</div><button class="primary">Tính điểm</button><p id="overall"></p></form><small>Kết quả tham khảo, làm tròn trung bình tới 0,5 gần nhất. Kiểm tra yêu cầu riêng của đơn vị tiếp nhận.</small>')
+}
+function estimate(f){
+  let mean=[...f.querySelectorAll('input')].reduce((n,x)=>n+Number(x.value),0)/4
+  let score=Math.round(mean*2)/2
+  $('#overall').textContent='Trung bình '+mean+' · '+score.toFixed(1)+' · '+(s.e?(score>=6.5?'Đạt mục tiêu 6.5':'Dưới 6.5'):score>=8.5?'Bậc 5 – C1':score>=6?'Bậc 4 – B2':score>=4?'Bậc 3 – B1':'Chưa đạt bậc 3')
+}
+
+</script>
+<script>
+const privateMode=!!window.google?.script?.run
+let endpoint=storage?.getItem('bpEndpoint')||'',secret='',connected='',busy=false,note=''
+function account(){
+  const connect=privateMode?'<p>Phiên Google riêng tư · Apps Script</p>':`<label>Đường dẫn Apps Script kết thúc bằng /exec<input id="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(endpoint)}"></label>
+  <label>Khóa đồng bộ<input type="password" id="secret" autocomplete="off" placeholder="Lấy từ menu BrightPen trong Google Sheets"></label>
+  <p><small>Khóa chỉ giữ trong bộ nhớ trang đến khi tải lại hoặc ngắt kết nối.</small></p>
+  <details><summary>Dùng bản đăng nhập Google riêng tư?</summary><p>Chỉ dành cho triển khai bằng google-private/Code.gs. Điền URL ở trên, bỏ trống khóa và mở bản riêng.</p>${btn('Mở bằng Google','openGoogle()')}</details>`
+  return group('Đồng bộ với Google Sheets',connected?
+    '<p class="good">Đã kết nối · <a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/'+esc(connected)+'/edit">Mở bảng của tôi</a></p>'+
+    btn('Tải về máy','syncData("pull")'.replaceAll('"',"'"),'soft')+' '+btn('Lưu lên Sheets',"syncData('push')",'primary')+' '+btn('Ngắt kết nối','disconnect()','plain')+
+    '<p>Đổi thiết bị? Tải về trước khi học và lưu lên Sheets sau buổi học. Bản lưu gồm kho từ, tiến độ, bài viết, lịch và Quiz.</p><hr><h3>Khi chỉnh bảng tính</h3><p>Khi sửa trực tiếp tab Vocabulary, hãy nhập lại trước khi lưu. Bản trên máy được gộp theo ID hoặc từ tiếng Anh.</p>'+
+    btn('Nhập từ Sheets',"syncData('read')")+btn('Xuất 11 tab báo cáo',"syncData('reports')"):
+    connect+btn('Kết nối',"syncData('connect')",'primary'))+
+    '<p role="status" id="status" class="pre">'+esc(note)+'</p>'+
+    group('Sao lưu trên thiết bị','<p>'+btn('Xuất JSON','backup()')+btn('Xuất bài viết','exportWork()')+btn('Nhắc lịch khi mở web','notifications()')+'</p>Khôi phục bản JSON của chính bạn<input type="file" accept=".json" onchange="restore(this.files[0])"><p><small>Chỉ nhập bản sao của bạn. Ngắt kết nối không xóa bài trên thiết bị. Âm thanh cần tải riêng.</small></p>')
+}
+function getURL(){
+  const url=$('#url').value.trim()
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url))throw Error('Cần URL https://script.google.com/macros/s/…/exec của chính bạn.')
+  endpoint=url;storage?.setItem('bpEndpoint',url)
+  return url
+}
+function openGoogle(){try{window.open(getURL(),'_blank','noopener')}catch(e){msg(e.message)}}
+function disconnect(){if(busy)return;connected='';secret='';note='Đã ngắt kết nối.';render()}
+function clearBase(){if(connected)storage?.removeItem('bpBase:'+connected);base={}}
+let base={}
+function remember(next){
+  base=next
+  try{storage?.setItem('bpBase:'+connected,JSON.stringify(base))}catch{}
+}
+async function request(b){
+  if(privateMode)return new Promise((resolve,reject)=>window.google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).syncPrivate(b))
+  let res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow',referrerPolicy:'no-referrer',body:JSON.stringify({...b,token:secret})})
+  if(!res.ok)throw Error('Kiểm tra URL /exec và quyền triển khai. HTTP '+res.status)
+  let data
+  try{data=await res.json()}catch{throw Error('Không nhận được JSON. Kiểm tra đúng Code.gs và quyền Anyone hoặc dùng bản Google riêng tư.')}
+  if(data.error)throw Error(data.error)
+  return data
+}
+async function syncData(action){
+  if(busy)return
+  busy=true
+  let ui=t=>{note=t;if($('#status'))$('#status').textContent=t;else msg(t)}
+  try{
+    let b={action,book:connected}
+    if(action==='connect'&&!privateMode){
+      getURL();secret=$('#secret').value.trim();$('#secret').value=''
+      if(!secret)throw Error('Nhập khóa từ menu BrightPen hoặc mở bản riêng tư.')
+    }
+    if(action!=='connect'&&!connected)throw Error('Hãy kết nối lại.')
+    if(action==='push'){
+      if(!base.vocab)throw Error('Tải về hoặc nhập Vocabulary trước khi lưu.')
+      if(!confirm('Lưu bài và thay kho Vocabulary bằng dữ liệu trên máy này?'))return
+      Object.assign(b,base,{state:JSON.stringify(s)})
+    }
+    if(action==='reports'){
+      if(!confirm('Thay 11 tab báo cáo trên Sheets bằng dữ liệu học và bài viết trên máy?'))return
+      b.reports=sheetReports()
+    }
+    ui('Đang kết nối Apps Script…')
+    const a=await request(b)
+    if(action==='connect'){
+      if(!/^[\w-]+$/.test(a.book))throw Error('Thiếu ID bảng tính.')
+      connected=a.book
+      base=JSON.parse(storage?.getItem('bpBase:'+connected)||'{}')
+      if(!a.version&&!a.hasWords)remember({version:'',vocab:a.vocab})
+      note=a.version?'Đã có bản lưu trên Sheets. Trên máy mới, hãy chọn Tải về máy.':a.hasWords?'Bảng đã có từ. Chọn Nhập từ Sheets trước khi lưu.':'Bảng mới. Chọn Lưu lên Sheets trên máy đang có dữ liệu.'
+      render();return
+    }
+    if(action==='pull'||action==='read'){
+      if(action==='pull'&&a.state&&!replaceState(JSON.parse(a.state)))return ui('Đã hủy tải.')
+      const n=mergeRows(a.rows)
+      remember({version:action==='pull'?a.version:base.version||'',vocab:a.vocab})
+      if(action==='pull'&&a.state)render()
+      ui((action==='pull'&&a.state?'Đã tải tiến độ và bài viết. ':'')+'Đã nhập '+n+' dòng từ vựng.')
+    }else if(action==='push'){
+      remember({version:a.version,vocab:a.vocab})
+      ui('Đã lưu lên Google Sheets lúc '+new Date().toLocaleTimeString('vi-VN')+'.')
+    }else ui('Đã xuất 11 báo cáo.')
+  }catch(e){
+    if(action==='connect')secret=''
+    ui((e.message||String(e))+' Nếu kết nối gián đoạn, hãy kiểm tra bảng trước khi ghi lại.')
+  }finally{busy=false}
+}
+function backup(){download('BrightPen-'+today()+'.json',JSON.stringify(s))}
+function exportWork(){download('BrightPen-writing.txt',s.saved.map(x=>x.date+' · '+x.title+'\n'+x.body).join('\n\n'),'text/plain')}
+function replaceState(data){
+  if(data?.version!==3||!Array.isArray(data.words)||!data.words.length||!data.words.every(Array.isArray)||!data.plan.every(x=>Number.isSafeInteger(x.id)&&/^\d\d:\d\d$/.test(x.t)&&Number.isInteger(x.a)&&/^\d+$/.test(x.m))||!Array.isArray(data.history))throw Error('Tệp không đúng định dạng BrightPen 3.')
+  if(!confirm('Thay dữ liệu trên trình duyệt bằng bản vừa tải? Hãy xuất JSON trước nếu cần giữ bản hiện tại.'))return false
+  s=data;w=0;page=9;save();render();return true
+}
+async function restore(f){
+  if(!f)return
+  try{if(replaceState(JSON.parse(await f.text()))){clearBase()}}catch(e){msg(e.message)}
+}
+async function notifications(){
+  if(!window.Notification)return msg('Trình duyệt chưa hỗ trợ thông báo.')
+  s.notify=await Notification.requestPermission()==='granted';save();msg(s.notify?'Đã bật khi mở web':'Chưa cấp quyền')
+}
+function sheetReports(){
+  let entries=s.saved.map(x=>[x.date,x.title,x.body])
+  let rows={
+    Topics:[['Topic','Words'],...topics().map(t=>[t,s.words.filter(x=>x[5]===t).length])],
+    Grammar:[['Type','Question','Answer','Explanation'],...drills.filter(x=>x[0]<=23).map(x=>[x[0],x[1],x[2],x[4]])],
+    Sentences:[['Topic','Vietnamese','Keywords','Answer'],...q],
+    Writing:[['Date','Title','Content'],...entries.filter(x=>!/(Listening|Reading|Speaking|Quiz)/.test(x[1]))],
+    Listening:[['Date','Title','Content'],...entries.filter(x=>x[1].includes('Listening'))],
+    Speaking:[['Date','Title','Content'],...entries.filter(x=>/Speaking|Phát âm/.test(x[1]))],
+    Reading:[['Date','Title','Content'],...entries.filter(x=>x[1].includes('Reading'))],
+    Quiz_History:[['Date','Type','Correct','Self'],...s.history.map(x=>[x.date,code(x.n),x.ok,x.self])],
+    Errors:[['Date','Question','Answer','Reference','Attempts'],...s.mistakes.map(x=>[x.date,x.p,x.wrong,x.a,x.times])],
+    Progress:[['English','Level','Next_review','Consecutive_errors'],...s.words.map(x=>{let r=progress(x[0]);return [x[0],r.level,r.level?new Date(r.due).toLocaleDateString('vi-VN'):'',r.fails]})],
+    Schedule:[['Day','Activity','Time','Minutes','Repeat_or_date'],...s.plan.map(x=>[days[x.day],activities[x.a],x.t,x.m,x.once||'Weekly'])]
+  }
+  return rows
+}
+
+</script>
+<script>
+function render(){save();if(page!==3)week=0;$('#exam').selectedIndex=s.e;document.body.classList.toggle('dark',!!s.dark)
+const navButton=i=>btn((i<5?I(i):'')+titles[i],'go('+i+')',page===i?'on':'plain')
+$('nav').innerHTML=[0,1,5,2,8,3].map(navButton).join('')
+$('#sub').innerHTML='<div class="line">'+[6,11,7,4,10,9].map(navButton).join('')+btn(s.dark?'☀ Sáng':'☾ Tối','s.dark=!s.dark;render()','plain')+'</div>'
+let n=q.filter((_,i)=>s.d['q'+i]?.trim()).length
+$('main').innerHTML=[
+()=>`<div class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgMjE1Ij4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIj48c3RvcCBzdG9wLWNvbG9yPSIjY2VlZmQ4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOGNkOWFmIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxjaXJjbGUgY3g9IjQxMCIgY3k9IjkxIiByPSI2OSIgZmlsbD0iI2ZmZGE3MCIvPgo8cGF0aCBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuODgiIGQ9Ik00NyA3OXEwLTE1IDI1LTE1YTI5IDI5IDAgMDE1NiAwcTIzLTUgMjkgMTVNNDQ1IDU4cTQtMTIgMTgtMTJhMjAgMjAgMCAwMTM5LTFxMjItMSAyMyAxMyIvPgo8cGF0aCBmaWxsPSJ1cmwoI2cpIiBkPSJNMCAyMTVROTEgODQgMjUwIDEzMFQ1NjAgNzlWMjE1Ii8+CjxwYXRoIGZpbGw9IiM1OWJkOTEiIGQ9Ik0zNiAyMTVRMTA1IDE0NCAyMzQgMTg2VDU2MCAxMTdWMjE1Ii8+CjxnIHN0cm9rZT0iIzI0NDkzZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgo8cGF0aCBmaWxsPSJub25lIiBkPSJNMTY5IDM4cTYtMSAxMCA1IDMtOCAxMS05bS01NSA0cTQgMCA3IDQgMS01IDYtNyIvPgo8cGF0aCBkPSJNOTMgMjE1cS0zOC00NS0xNy01NCAxMS00IDIzIDIyLTctNTIgMTEtNTEgMTYgMiA1IDU0IDE5LTMzIDMxLTIxdC0yMyA1MCIgZmlsbD0iIzE4ODk2MSIvPgo8cGF0aCBkPSJNMjI4IDE5M3EtMS01OSA2Ni01OHQ2MiA1OCIgZmlsbD0iI2ZmYjYzZSIvPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOCAyODggOTUpIj4KPHBhdGggZmlsbD0iI2ZmZmRmMiIgZD0iTTIyNSA4N1ExOTYgMTMgMjIzIDEwcTIyLTYgNDMgNTRsMjgtMnEtMS01NyAyMS01NiAyNyAxIDEyIDcxYzU5IDU2IDQgODQtNDggODJzLTk5LTIyLTU0LTcyWiIvPgo8cGF0aCBzdHJva2U9IiNmZmI0YTAiIHN0cm9rZS13aWR0aD0iMTAiIGQ9Ik0yMjkgMzFsMTQgMzZtNjktNDItMiAzOSIvPgo8ZyBmaWxsPSIjZmZiOWE3IiBzdHJva2U9Im5vbmUiPjxlbGxpcHNlIGN4PSIyMjgiIGN5PSIxMzAiIHJ4PSIxMiIgcnk9IjYiLz48ZWxsaXBzZSBjeD0iMzI3IiBjeT0iMTMwIiByeD0iMTIiIHJ5PSI2Ii8+PC9nPgo8ZyBmaWxsPSJub25lIj48Y2lyY2xlIGN4PSIyNDgiIGN5PSIxMTEiIHI9IjIxIi8+PGNpcmNsZSBjeD0iMzA2IiBjeT0iMTExIiByPSIyMSIvPjxwYXRoIGQ9Ik0yNjkgMTA5cTgtNSAxNiAwbS01OC0yLTE3LTZtMTE3IDYgMTQtNW0tNzEgMjZxNiA3IDEyIDAiLz48L2c+CjxwYXRoIHN0cm9rZS13aWR0aD0iNiIgZD0iTTI1MSAxMTB2Nm01MS02djYiLz4KPC9nPgo8cGF0aCBmaWxsPSIjZGRhMzZkIiBkPSJNMTIxIDE5MGgzOTJ2MjdIMTIxeiIvPgo8cGF0aCBmaWxsPSIjZmZmZWY1IiBkPSJNMTgyIDE5NmwyMy0xOXEyOS05IDc0IDUgMzEtMTMgNzgtNGwyNiAyMC0xMDEgNHoiLz48cGF0aCBkPSJNMjc5IDE4MmwzIDIwIi8+CjxwYXRoIGZpbGw9IiNmZjk3NWMiIGQ9Ik0xODcgMTM3bDgtNiA0NyA1MCAzIDEyLTEyLTV6Ii8+CjxlbGxpcHNlIGZpbGw9IiNmZmZkZjIiIGN4PSIyMTEiIGN5PSIxNzMiIHJ4PSIyMSIgcnk9IjE3Ii8+PGVsbGlwc2UgZmlsbD0iI2ZmZmRmMiIgY3g9IjMzNiIgY3k9IjE3OSIgcng9IjIxIiByeT0iMTQiLz4KPHBhdGggZmlsbD0iI2ZmZjdkZiIgZD0iTTM4MyAxNTBoMTAwdjQwSDM4M3oiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiM3MTY3YmYiIHN0cm9rZS13aWR0aD0iNyIgZD0iTTQ4MCAxNzBoLTk0cS0xMCAxMiAwIDIwaDk0Ii8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5MjVhIiBzdHJva2Utd2lkdGg9IjYiIGQ9Ik0zOTUgMTUwaDg4cTggMTAgMCAxN2gtODgiLz4KPHBhdGggZmlsbD0iIzE4ODk2MSIgZD0iTTQxNiAxMTdoNDB2MzNoLTQweiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik00NTYgMTIycTIyIDcgMCAyMSIvPjxwYXRoIHN0cm9rZT0iI2ZmZiIgZmlsbD0ibm9uZSIgZD0iTTQzMCAxMDhxLTgtNiAwLTE0dDAtMTRtMTEgMjVxLTUtNiAxLTEyIi8+CjwvZz48L3N2Zz4K" alt=""><div><small>MỤC TIÊU 2027　/　${s.e?'IELTS 6.5':'VSTEP B2'}</small><h1>Chào Lên, cùng học nhé!</h1><p>Cùng hoàn thành bộ 5 câu luyện viết tiếng Anh.</p><div class="line" style="margin-top:18px"><div class="bar"><b style="width:${20*n}%"></b></div><b>${n}/5 câu đã viết</b></div></div></div><div class="grid"><div>${editor()+summaryCard()}</div><aside>${schedule()+word()}</aside></div>`,
+vocab,()=>'<section class="line flex">'+btn('Viết câu','mode=0;render()',!mode?'primary':'')+btn('Thi thử Writing','mode=1;feedback=false;render()',mode?'primary':'')+'<small>'+test()+' · '+(s.e?'Mục tiêu 6.5':'Bậc 4 · Điểm tổng kết 6,0–8,0')+'</small></section>'+editor(),()=>schedule(true)+monthGrid(),()=>'<section>'+head(4,'Bài đã lưu')+btn('So sánh bài','compare()')+btn('Xuất TXT','exportWork()')+'<p class="muted">Bản nháp tự lưu trong mục luyện viết. Các phiên bản bạn chọn lưu sẽ xuất hiện ở đây trên trình duyệt này.</p>'+s.saved.map(x=>'<details class="item"><summary><b>'+esc(x.title)+'</b> · '+esc(x.date)+'</summary><p style="white-space:pre-wrap">'+esc(x.body)+'</p></details>').join('')+'</section>',quizHome,cards,errors,mockHome,account,stats,voice][page]();filterWords();updatePlayer();timer();tick()}
+render()
+
+</script></body></html>
