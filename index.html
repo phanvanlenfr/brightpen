@@ -127,9 +127,20 @@ dialog form .field input{font-weight:400}
 #player{overflow-wrap:anywhere}
 a{color:#08795b}
 .dark a{color:#8ee8ca}
+.syncRow{width:min(1160px,93%);margin:12px auto -8px;text-align:right}
+#syncTop{background:#e1f5ed;color:#13654e;border:0;padding:7px 13px;line-height:1.45;font-size:14px}
+#syncTop:before{content:"";display:inline-block;background:currentColor;border-radius:50%;width:8px;height:8px;margin-right:8px}
+#syncTop[data-state="wait"]{background:#fff1ce;color:#814407}
+#syncTop[data-state="warn"]{background:#ffe4e1;color:#9a2537}
+#syncTop[data-state="off"]{background:#e8edf3;color:#40576b}
+#syncPanel label{display:block;margin:15px 0}
+#syncPanel input:not([type=checkbox]){margin-top:5px}
+#syncPanel button{margin-right:6px}
+#syncMessage{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:650px){.syncRow{text-align:left;margin:10px auto 0}#syncTop{width:100%}}
 </style><body>
 <header><div class="wrap"><div class="brand line"><svg style="width:36px;height:36px" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#098461"/><path fill="white" d="M6 11Q13 10 19 15V32Q13 27 6 28M21 15Q28 10 34 11V28Q27 27 21 32"/><circle cx="20" cy="8" r="4" fill="#ffda62"/></svg>BrightPen</div><nav></nav><div class="line"><select aria-label="Mục tiêu" id="exam" onchange="s.e=this.selectedIndex;render()"><option>VSTEP B2</option><option>IELTS 6.5</option></select><button class="avatar" onclick="go(9)" aria-label="Đồng bộ">PL</button></div></div></header>
-<div id="sub"></div><main></main><dialog></dialog><div hidden id="toast"></div>
+<div id="sub"></div><div class="syncRow"><button onclick="go(9)" id="syncTop" aria-live="polite">Đồng bộ</button></div><main></main><dialog></dialog><div hidden id="toast"></div>
 <script>
 const CONFIG = {
   exams: [
@@ -214,7 +225,7 @@ q=[
 ['Sức khỏe','Mặc dù bận rộn, cô ấy vẫn tập thể dục mỗi sáng.','although|busy|exercise|every morning','Although she is busy, she exercises every morning.'],
 ['Công nghệ','Việc học trực tuyến rất linh hoạt. Tuy nhiên, nó đòi hỏi tính kỷ luật cao.','online learning|flexible|however|self-discipline','Online learning is flexible. However, it requires a lot of self-discipline.']]
 let page=0,mode=0,task=0,w=0,week=0,day=(new Date().getDay()+6)%7,feedback=false,notice,quiz=-1,answer=-1
-const save=()=>{try{storage?.setItem('bp3',JSON.stringify(s))}catch{msg('Bộ nhớ đầy, hãy xuất dữ liệu.')}},go=p=>{if(recording)return msg('Dừng ghi âm trước khi chuyển trang');window.speechSynthesis?.cancel();page=p;mode=0;feedback=false;render();scrollTo(0,0)},msg=t=>{clearTimeout(notice);$('#toast').hidden=false;$('#toast').textContent=t;notice=setTimeout(()=>$('#toast').hidden=true,3000)},pop=(t,h)=>{$('dialog').style.width='';$('dialog').innerHTML='<div class="row"><h2>'+t+'</h2>'+btn('Đóng',"$('dialog').close()",'plain')+'</div>'+h;$('dialog').showModal()},count=v=>v.trim()?v.trim().split(/\s+/).length:0,key=()=>mode?'e'+s.e+task:'q'+s.n,clock=()=>mode?'e'+s.e:key(),value=()=>s.d[key()]||'',test=()=>s.e?'IELTS Academic':'VSTEP B2'
+const save=()=>persistLocal(),go=p=>{if(recording)return msg('Dừng ghi âm trước khi chuyển trang');window.speechSynthesis?.cancel();page=p;mode=0;feedback=false;render();scrollTo(0,0)},msg=t=>{clearTimeout(notice);$('#toast').hidden=false;$('#toast').textContent=t;notice=setTimeout(()=>$('#toast').hidden=true,3000)},pop=(t,h)=>{$('dialog').style.width='';$('dialog').innerHTML='<div class="row"><h2>'+t+'</h2>'+btn('Đóng',"$('dialog').close()",'plain')+'</div>'+h;$('dialog').showModal()},count=v=>v.trim()?v.trim().split(/\s+/).length:0,key=()=>mode?'e'+s.e+task:'q'+s.n,clock=()=>mode?'e'+s.e:key(),value=()=>s.d[key()]||'',test=()=>s.e?'IELTS Academic':'VSTEP B2'
 function timer(){let end=s.clock[clock()],n=end?Math.max(0,Math.ceil((end-Date.now())/1000)):mode?3600:300;if(!$('#time'))return;$('#time').innerHTML=I(6)+(end?'':'Bắt đầu · ')+String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');$('#draft').readOnly=!n;if(n>0&&n<=30)$('#time').style.color='#b12332';if(!n){$('#time').textContent='Hết giờ · Làm lại';if(s.lastEnd?.[clock()]!==end){s.lastEnd??={};s.lastEnd[clock()]=end;archive();save()}}}
 setInterval(timer,500)
 function start(){let k=clock();if(s.clock[k]>Date.now())return msg('Đồng hồ vẫn đang chạy. Bài tự lưu khi nhập.');if(s.clock[k]){if(!confirm('Lưu bài cũ và bắt đầu lượt mới?'))return;if(s.lastEnd?.[clock()]!==s.clock[k])archive();if(mode){s.d['e'+s.e+0]='';s.d['e'+s.e+1]=''}else s.d[key()]='';feedback=false}s.clock[k]=Date.now()+(mode?3600000:300000);render()}
@@ -265,7 +276,7 @@ function summaryCard(){
 }
 let lastAlert=''
 setInterval(()=>{
-  if(!document.hidden&&document.hasFocus()){s.minutes[today()]=(s.minutes[today()]||0)+1;save()}
+  if(!document.hidden&&document.hasFocus()&&Date.now()-activeAt<60000){s.minutes[today()]=(s.minutes[today()]||0)+1;previous=JSON.stringify(s);commitLocal()}
   let d=new Date(),t=d.toTimeString().slice(0,5)
   if(lastAlert!==t){lastAlert=t;for(let x of s.plan)if(x.t===t&&x.day===(d.getDay()+6)%7&&(!x.once||x.once===d.toLocaleDateString('vi-VN'))){
     let text=activities[x.a]+' · '+x.m+' phút'
@@ -357,7 +368,7 @@ function removeWord(i){
   if(s.words.length<2)return msg('Giữ lại ít nhất một từ.')
   if(confirm('Xóa từ '+s.words[i][0]+' khỏi kho?')){s.words.splice(i,1);w=0;render()}
 }
-function mergeRows(rows){
+function combineRows(rows){
   let copy=s.words.slice(),n=0
   for(let row of rows){
     let r=cleanRow(row)
@@ -370,8 +381,9 @@ function mergeRows(rows){
     n++
   }
   if(new Set(copy.map(a=>norm(a[0]))).size!==copy.length)throw Error('ID và từ bị trùng. Hãy kiểm tra bảng.')
-  s.words=copy;save();return n
+  return {copy,n}
 }
+function mergeRows(rows){let {copy,n}=combineRows(rows);s.words=copy;save();return n}
 function pasteSheet(){
   pop('Dán từ Google Sheets','<p>Thứ tự nhanh: English, Vietnamese, IPA, Example. Hoặc dán cả hàng tiêu đề theo mẫu Vocabulary.tsv.</p><textarea id="rows"></textarea>'+btn('Nhập từ','pasteRows()','primary')+'<p id="status"></p>')
 }
@@ -538,7 +550,7 @@ function finishQuiz(auto=false){
   if(recording&&page===5)stopRec(false)
   r.finished=true;r.deadline=0
   for(let a of r.answers)if(a.ok!==null)logAnswer(a)
-  render()
+  archiveQuiz();render();flushQuiz()
 }
 function logAnswer(a){
   let x=a.x
@@ -553,17 +565,24 @@ function logAnswer(a){
 function selfRate(i,v){
   let a=s.round.answers[i]
   if(a.ok!==null)return
-  a.ok=v;logAnswer(a);render()
+  a.ok=v;logAnswer(a);archiveQuiz();render();flushQuiz()
 }
 function results(r){
   let a=r.answers.filter(x=>x.ok!==null)
-  return group('Kết quả Quiz',`<p>${a.filter(x=>x.ok).length}/${a.length} đúng trong số đã đánh giá · ${r.answers.length-a.length} cần tự chấm · ${r.items.length-r.answers.length} chưa làm</p>
-  ${btn('Lưu và đóng','closeQuiz()','primary')+btn('Ôn lỗi','go(7)')}
+  return group('Kết quả Quiz',`<small>Đã ghi vào Bài đã lưu · Xem trạng thái đồng bộ phía trên.</small><p>${a.filter(x=>x.ok).length}/${a.length} đúng trong số đã đánh giá · ${r.answers.length-a.length} cần tự chấm · ${r.items.length-r.answers.length} chưa làm</p>
+  ${btn('Đóng kết quả','closeQuiz()','primary')+btn('Ôn lỗi','go(7)')}
   ${r.answers.map((x,i)=>'<p><b>'+esc(x.x.p)+'</b></p>'+feedbackBox(x)+(x.ok===null?btn('Đạt','selfRate('+i+',true)')+btn('Cần ôn','selfRate('+i+',false)'):'')).join('')}`)
 }
+function archiveQuiz(){
+  const r=s.round
+  if(!r?.finished)return
+  r.saveId||=uid()
+  let index=s.saved.findIndex(x=>x.quizId===r.saveId)
+  const entry={quizId:r.saveId,title:'Quiz · '+s.round.style,date:today(),body:s.round.answers.map(a=>code(a.x.n)+' · '+a.x.p+'\n'+a.input+'\nMẫu: '+a.x.a+' · '+(a.ok===null?'Chưa chấm':a.ok?'Đúng':'Sai')).join('\n\n')}
+  if(index<0)s.saved.unshift(entry);else s.saved[index]=entry
+}
 function closeQuiz(){
-  s.saved.unshift({title:'Quiz · '+s.round.style,date:today(),body:s.round.answers.map(a=>code(a.x.n)+' · '+a.x.p+'\n'+a.input+'\nMẫu: '+a.x.a+' · '+(a.ok===null?'Chưa chấm':a.ok?'Đúng':'Sai')).join('\n\n')})
-  delete s.round;render()
+  archiveQuiz();delete s.round;render();flushQuiz()
 }
 function errors(){
   return group('Sổ lỗi · '+s.mistakes.length,btn('Luyện lại','begin(s.mistakes.map(({wrong,times,date,...x})=>x))','primary')+s.mistakes.map(x=>'<div class="item"><small>'+code(x.n)+' · '+x.times+' lần · '+esc(x.date)+'</small><p>'+esc(x.p)+'</p><span class="bad">'+esc(x.wrong||'Bỏ qua')+'</span> '+esc(x.a)+'<p>'+esc(x.why)+'</p></div>').join(''))+group('Nhận xét đã lưu',s.reports.map(x=>'<details><summary>'+esc(x.date+' · '+x.title)+'</summary><p class="pre">'+esc(x.text)+'</p></details>').join('')||'Chưa có bài được nhận xét.')
@@ -864,100 +883,360 @@ function estimate(f){
 
 </script>
 <script>
+// Only explicit opt-in. No key or token in localStorage, exports, logs or remote learning data.
+const vaultSlot='bp-token:'+((window.location?.pathname||'/').replace(/index\.html$/,''))
+function vaultAccess(mode,record){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('BrightPen-Local',1)
+    req.onupgradeneeded=()=>req.result.createObjectStore('credentials')
+    req.onerror=()=>reject(req.error)
+    req.onsuccess=()=>{
+      const db=req.result,tx=db.transaction('credentials',mode==='read'?'readonly':'readwrite')
+      const store=tx.objectStore('credentials')
+      let op=mode==='read'?store.get(vaultSlot):mode==='write'?store.put(record,vaultSlot):store.delete(vaultSlot)
+      tx.oncomplete=()=>{db.close();resolve(op.result)}
+      tx.onabort=()=>{db.close();reject(tx.error)}
+    }
+  })
+}
+async function sealToken(url,token){
+  if(!window.isSecureContext||!crypto.subtle)throw Error('Cần HTTPS để ghi nhớ khóa.')
+  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+  const iv=crypto.getRandomValues(new Uint8Array(12)),enc=new TextEncoder()
+  const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(url)},key,enc.encode(token))
+  return {url,iv,key,encrypted}
+}
+async function unsealToken(item){
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:item.iv,additionalData:new TextEncoder().encode(item.url)},item.key,item.encrypted)
+  return new TextDecoder().decode(bytes)
+}
+
+</script><script>
+// Existing Apps Script contract: connect, pull, read, push, reports.
+// Pair explicitly on first use. Each state and its revision are committed in one storage write.
 const privateMode=!!window.google?.script?.run
-let endpoint=storage?.getItem('bpEndpoint')||'',secret='',connected='',busy=false,note=''
+let endpoint=storage?.getItem('bpEndpoint')||'',secret='',connected='',busy=false,note='',remembered=false
+let meta=s._local||{book:'',dirty:false,auto:true,stamp:0}
+delete s._local
+delete s._write
+let previous=JSON.stringify(s),disk=storage?.getItem('bp3'),stale=false,localError=false
+let activeAt=0,delayId,queued=false,issue='',backoff=0,retryAt=0,lastTry=0
+const validExec=url=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)
+const offline=()=>window.navigator?.onLine===false
+const stamp=()=>meta.stamp?new Date(meta.stamp).toLocaleString('vi-VN',{hour12:false}):'Chưa đồng bộ'
+function diskChanged(){
+  if(storage&&disk!==storage.getItem('bp3'))stale=true
+  return stale
+}
+function commitLocal(){
+  if(diskChanged()){paint();return}
+  try{
+    if(!storage)throw Error()
+    const text=JSON.stringify({...s,_local:meta})
+    storage.setItem('bp3',text);disk=text;localError=false
+  }catch{localError=true}
+  paint()
+}
+function persistLocal(){
+  const body=JSON.stringify(s)
+  if(body===previous){paint();return}
+  previous=body
+  meta.dirty=true
+  commitLocal()
+  planSync(4200)
+}
+function flushQuiz(){planSync(0)}
+function pauseSync(hint){
+  meta.block=hint;note=hint;commitLocal()
+  if(page===9)render()
+}
+function paint(){
+  let label='Đã đồng bộ',state='ok'
+  if(stale){state='warn';label='Tab khác đã cập nhật · Tải lại trang'}
+  else if(localError){state='warn';label='Không lưu được trên máy · Xuất JSON'}
+  else if(busy){label='Đang đồng bộ…';state='wait'}
+  else if(!connected){label=issue?'Cần kết nối lại':'Chưa kết nối';state=issue?'warn':'off'}
+  else if(meta.block){state='warn';label='Cần kiểm tra · Mở Đồng bộ'}
+  else if(offline()){state='wait';label=meta.dirty?'Mất mạng · Còn bài chờ gửi':'Đang ngoại tuyến'}
+  else if(issue){state='warn';label='Chưa đồng bộ · Thử lại'}
+  else if(meta.dirty){state='wait';label=meta.auto?'Đã lưu trên máy · Chờ gửi':'Chờ lưu thủ công'}
+  else if(!meta.auto){label='Đã tắt tự động';state='off'}
+  else if(!meta.stamp){label='Đã kết nối';state='wait'}
+  const el=$('#syncTop')
+  if(el){el.textContent=label+(meta.stamp?' · '+stamp():'');el.setAttribute?.('data-state',state)}
+  const info=$('#syncMessage')
+  if(info)info.textContent=[issue||meta.block||note,meta.stamp?'Đồng bộ thành công gần nhất trên máy này: '+stamp():'Chưa có lần đồng bộ thành công trên máy này.'].filter(Boolean).join('\n')
+}
 function account(){
-  const connect=privateMode?'<p>Phiên Google riêng tư · Apps Script</p>':`<label>Đường dẫn Apps Script kết thúc bằng /exec<input id="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(endpoint)}"></label>
-  <label>Khóa đồng bộ<input type="password" id="secret" autocomplete="off" placeholder="Lấy từ menu BrightPen trong Google Sheets"></label>
-  <p><small>Khóa chỉ giữ trong bộ nhớ trang đến khi tải lại hoặc ngắt kết nối.</small></p>
-  <details><summary>Dùng bản đăng nhập Google riêng tư?</summary><p>Chỉ dành cho triển khai bằng google-private/Code.gs. Điền URL ở trên, bỏ trống khóa và mở bản riêng.</p>${btn('Mở bằng Google','openGoogle()')}</details>`
-  return group('Đồng bộ với Google Sheets',connected?
-    '<p class="good">Đã kết nối · <a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/'+esc(connected)+'/edit">Mở bảng của tôi</a></p>'+
-    btn('Tải về máy','syncData("pull")'.replaceAll('"',"'"),'soft')+' '+btn('Lưu lên Sheets',"syncData('push')",'primary')+' '+btn('Ngắt kết nối','disconnect()','plain')+
-    '<p>Đổi thiết bị? Tải về trước khi học và lưu lên Sheets sau buổi học. Bản lưu gồm kho từ, tiến độ, bài viết, lịch và Quiz.</p><hr><h3>Khi chỉnh bảng tính</h3><p>Khi sửa trực tiếp tab Vocabulary, hãy nhập lại trước khi lưu. Bản trên máy được gộp theo ID hoặc từ tiếng Anh.</p>'+
-    btn('Nhập từ Sheets',"syncData('read')")+btn('Xuất 11 tab báo cáo',"syncData('reports')"):
-    connect+btn('Kết nối',"syncData('connect')",'primary'))+
-    '<p role="status" id="status" class="pre">'+esc(note)+'</p>'+
-    group('Sao lưu trên thiết bị','<p>'+btn('Xuất JSON','backup()')+btn('Xuất bài viết','exportWork()')+btn('Nhắc lịch khi mở web','notifications()')+'</p>Khôi phục bản JSON của chính bạn<input type="file" accept=".json" onchange="restore(this.files[0])"><p><small>Chỉ nhập bản sao của bạn. Ngắt kết nối không xóa bài trên thiết bị. Âm thanh cần tải riêng.</small></p>')
+  let box=connected?`<p class="good">Đã kết nối · <a href="https://docs.google.com/spreadsheets/d/${esc(connected)}/edit" target="_blank" rel="noopener">Mở bảng của tôi</a></p>
+  <label><input type="checkbox" ${meta.auto?'checked':''} onchange="setAuto(this)"> Tự động đồng bộ khi trang đang mở</label>
+  <p><small>Thay đổi được gửi sau khoảng 4 giây. Quiz được gửi ngay khi kết thúc. Khi mở lại trang hoặc có mạng, BrightPen kiểm tra bản mới. Kiểm tra định kỳ mỗi phút khi tab hiển thị.</small></p>
+  ${meta.block?'<div class="bad">Trước khi chọn một bản, hãy xuất JSON để giữ cả bài chưa gửi. Tải về sẽ thay dữ liệu trên máy. Lưu lên sẽ thay bản trên Sheets.</div>':''}
+  <p>${btn('Kiểm tra ngay',"syncData('now')",'primary')+btn('Tải về máy',"syncData('pull')")+btn('Lưu lên Sheets',"syncData('push')")}</p>
+  <hr><h3>Bảng Vocabulary</h3><p>Khi chỉnh trực tiếp bảng tính, nhập lại các dòng đã sửa trước khi lưu. Giữ nguyên ID và tiêu đề.</p>
+  ${btn('Nhập từ Sheets',"syncData('read')")+btn('Xuất 11 tab báo cáo',"syncData('reports')")}
+  <hr><p>${privateMode?'Đang dùng phiên Google riêng tư.':remembered?'Đã ghi nhớ TOKEN trên trình duyệt này.':'TOKEN chỉ dùng cho phiên hiện tại.'}</p>
+  ${!privateMode&&!remembered?btn('Ghi nhớ trên máy này','rememberNow()','soft'):''}
+  ${btn('Ngắt kết nối và quên TOKEN','disconnect()')}`:
+  (privateMode?'<p>Phiên Google riêng tư</p>':`<label>Đường dẫn Apps Script<input id="url" value="${esc(endpoint)}" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+  <label>Khóa đồng bộ<input type="password" id="secret" autocomplete="off" placeholder="Khóa trong menu BrightPen trên Google Sheets"></label>
+  <label><input type="checkbox" id="keepToken"> Ghi nhớ TOKEN và tự kết nối trên thiết bị cá nhân này</label>
+  <p><small>Chỉ chọn trên máy riêng. Dữ liệu trình duyệt cùng tên miền có thể được truy cập bởi mã khác cùng nguồn. Không nhập khóa trên trang lạ.</small></p>
+  <details><summary>Dùng bản Google riêng tư?</summary><p>Dán URL triển khai riêng tư ở trên, để trống khóa.</p>${btn('Mở bằng Google','openGoogle()')}</details>`)+
+  btn('Kết nối',"syncData('connect')",'primary')+btn('Thử kết nối lại','reconnect()')+btn('Quên TOKEN đã lưu','disconnect()')
+  return '<div id="syncPanel">'+group('Đồng bộ với Google Sheets','<p role="status" class="muted" id="syncMessage"></p>'+box)+
+    group('Bản sao trên thiết bị','<p>'+btn('Xuất JSON','backup()')+btn('Xuất bài viết','exportWork()')+btn('Nhắc lịch khi mở web','notifications()')+'</p>Khôi phục bản JSON của chính bạn<input type="file" accept=".json" onchange="restore(this.files[0])"><p><small>Tệp sao lưu không chứa khóa. Ngắt kết nối không xóa bài đã lưu trên máy.</small></p>')+'</div>'
+}
+function setAuto(el){
+  meta.auto=el.checked;commitLocal()
+  if(meta.auto)planSync(0);else clearTimeout(delayId)
 }
 function getURL(){
-  const url=$('#url').value.trim()
-  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url))throw Error('Cần URL https://script.google.com/macros/s/…/exec của chính bạn.')
-  endpoint=url;storage?.setItem('bpEndpoint',url)
+  let url=$('#url').value.trim()
+  if(!validExec(url))throw Error('Kiểm tra URL Apps Script kết thúc bằng /exec.')
   return url
 }
 function openGoogle(){try{window.open(getURL(),'_blank','noopener')}catch(e){msg(e.message)}}
-function disconnect(){if(busy)return;connected='';secret='';note='Đã ngắt kết nối.';render()}
-function clearBase(){if(connected)storage?.removeItem('bpBase:'+connected);base={}}
-let base={}
-function remember(next){
-  base=next
-  try{storage?.setItem('bpBase:'+connected,JSON.stringify(base))}catch{}
+async function rememberNow(){
+  if(!connected||!secret||busy||!confirm('Ghi nhớ TOKEN trên thiết bị cá nhân này để tự kết nối?'))return
+  busy=true
+  try{await vaultAccess('write',await sealToken(endpoint,secret));remembered=true}
+  catch{issue='Không ghi nhớ được khóa. Kiểm tra HTTPS và quyền lưu dữ liệu trang.'}
+  finally{busy=false;render()}
+}
+async function disconnect(){
+  if(busy)return msg('Chờ yêu cầu hiện tại hoàn tất.')
+  clearTimeout(delayId);connected='';secret='';issue='';remembered=false
+  note='Đã ngắt kết nối. Bài trên thiết bị vẫn được giữ.'
+  try{if(window.indexedDB)await vaultAccess('delete')}
+  catch{issue='Chưa xóa được khóa trong trình duyệt. Hãy đổi khóa từ menu BrightPen trong Sheets.'}
+  render()
 }
 async function request(b){
   if(privateMode)return new Promise((resolve,reject)=>window.google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).syncPrivate(b))
-  let res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow',referrerPolicy:'no-referrer',body:JSON.stringify({...b,token:secret})})
-  if(!res.ok)throw Error('Kiểm tra URL /exec và quyền triển khai. HTTP '+res.status)
-  let data
-  try{data=await res.json()}catch{throw Error('Không nhận được JSON. Kiểm tra đúng Code.gs và quyền Anyone hoặc dùng bản Google riêng tư.')}
-  if(data.error)throw Error(data.error)
-  return data
-}
-async function syncData(action){
-  if(busy)return
-  busy=true
-  let ui=t=>{note=t;if($('#status'))$('#status').textContent=t;else msg(t)}
+  if(!validExec(endpoint)||!secret)throw Error('Cần URL /exec và khóa đồng bộ.')
+  let ctl=new AbortController(),stop=setTimeout(()=>ctl.abort(),45000)
   try{
-    let b={action,book:connected}
-    if(action==='connect'&&!privateMode){
-      getURL();secret=$('#secret').value.trim();$('#secret').value=''
-      if(!secret)throw Error('Nhập khóa từ menu BrightPen hoặc mở bản riêng tư.')
+    let res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow',referrerPolicy:'no-referrer',signal:ctl.signal,body:JSON.stringify({...b,token:secret})})
+    if(!res.ok)throw Error('Apps Script trả về HTTP '+res.status)
+    let data
+    try{data=await res.json()}catch{throw Error('Kiểm tra URL /exec và quyền Web App.')}
+    if(data.error)throw Error(data.error)
+    return data
+  }finally{clearTimeout(stop)}
+}
+function planSync(ms){
+  if(!connected||!meta.auto||meta.block||stale)return
+  clearTimeout(delayId)
+  delayId=setTimeout(()=>syncData('auto'),ms)
+}
+function accept(a,dirty=false){
+  meta.version=a.version;meta.vocab=a.vocab;meta.dirty=dirty;meta.pending=''
+  meta.block='';issue='';backoff=0;retryAt=0;meta.stamp=Date.now()
+  note=dirty?'Đã nhận phiên bản. Còn thay đổi cần gửi.':'Dữ liệu đã khớp với Google Sheets.'
+  commitLocal()
+}
+function editing(){
+  return recording||$('dialog')?.open||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)
+}
+function applySnapshot(a){
+  const old=s
+  try{
+    if(a.state)s=validateState(JSON.parse(a.state))
+    const merged=combineRows(a.rows)
+    s.words=merged.copy
+  }catch(e){s=old;throw e}
+  previous=JSON.stringify(s)
+  w=0;feedback=false;flipped=false
+  accept(a,!a.state)
+  render()
+}
+function requireBook(a){
+  if(a.book!==connected)throw Error('Sai bảng tính. Ngắt kết nối và kiểm tra lại URL.')
+}
+async function upload(force=false){
+  if(diskChanged())return
+  let v=meta.version||'',h=meta.vocab
+  if(force){
+    const latest=await request({action:'connect'});requireBook(latest)
+    if(latest.version!==meta.version||latest.vocab!==meta.vocab){
+      if(!confirm('Bản trên Sheets khác với máy. Tải bản sao JSON của máy trước, rồi chỉ xác nhận nếu muốn ghi đè cả tiến độ lẫn từ vựng trên Sheets.'))return
+      const other=await request({action:'pull',book:connected})
+      requireBook(other)
+      if(latest.version!==other.version||latest.vocab!==other.vocab)throw Error('Có thay đổi mới, hãy kiểm tra lại.')
+      if(other.state)download('BrightPen-Sheets-'+Date.now()+'.json',other.state)
     }
-    if(action!=='connect'&&!connected)throw Error('Hãy kết nối lại.')
-    if(action==='push'){
-      if(!base.vocab)throw Error('Tải về hoặc nhập Vocabulary trước khi lưu.')
-      if(!confirm('Lưu bài và thay kho Vocabulary bằng dữ liệu trên máy này?'))return
-      Object.assign(b,base,{state:JSON.stringify(s)})
+    if(!confirm('Lưu toàn bộ tiến độ và từ vựng của máy này lên Sheets?'))return
+    v=latest.version;h=latest.vocab
+  }
+  if(!h)throw Error('Chưa có phiên bản gốc. Hãy tải về trước.')
+  const before=previous,id=uid()
+  meta.pending=id;commitLocal()
+  const a=await request({action:'push',book:connected,version:v,vocab:h,state:JSON.stringify({...s,_write:id})})
+  requireBook(a)
+  if(diskChanged())return
+  accept(a,previous!==before)
+  if(page===9&&force)render()
+}
+async function reconcile(forcePull=false){
+  const before=previous
+  const a=await request({action:'pull',book:connected})
+  requireBook(a)
+  if(diskChanged())return
+  if(forcePull){
+    if(!a.state&&a.rows.length===0)throw Error('Bảng trống, chưa có bản để tải. Hãy lưu từ máy chính.')
+    if(!confirm('Tải bản Google Sheets và thay bài trên máy? Hãy xuất JSON trước nếu có bài chưa gửi.'))return
+    applySnapshot(a);return
+  }
+  if(meta.pending&&a.state&&JSON.parse(a.state)._write===meta.pending){
+    const data=JSON.parse(a.state);delete data._write
+    if(JSON.stringify(data.words.map(cleanRow))===JSON.stringify(a.rows.map(cleanRow))){
+      accept(a,previous!==JSON.stringify(data));return
     }
-    if(action==='reports'){
-      if(!confirm('Thay 11 tab báo cáo trên Sheets bằng dữ liệu học và bài viết trên máy?'))return
-      b.reports=sheetReports()
-    }
-    ui('Đang kết nối Apps Script…')
-    const a=await request(b)
+  }
+  if(meta.dirty||before!==previous){
+    return pauseSync(a.version!==meta.version?'Hai thiết bị có thay đổi khác nhau. Đã dừng tự ghi để bảo vệ bài. Chọn bản muốn giữ.':'Vocabulary đã thay đổi. Chọn Nhập từ Sheets để gộp từ với bài trên máy.')
+  }
+  if(editing()){issue='Có dữ liệu mới. Hoàn tất nhập liệu rồi nhấn Kiểm tra ngay.';return}
+  applySnapshot(a)
+}
+async function syncData(action,credentials){
+  const auto=action==='auto'
+  if(stale)return msg('Tab khác đã ghi dữ liệu. Xuất JSON trước khi tải lại trang.')
+  if(busy){if(auto)queued=true;else msg('Đang đồng bộ, vui lòng chờ.');return}
+  if(auto&&(!connected||!meta.auto||meta.block||Date.now()<retryAt))return
+  if(action==='now'&&meta.block)return msg('Chọn Tải về máy hoặc Lưu lên Sheets để xử lý.')
+  if(offline()&&action!=='connect'){issue='Đang ngoại tuyến. Bản trên máy vẫn được giữ.';paint();return}
+  busy=true;issue='';note='Đang kiểm tra…';lastTry=Date.now();paint()
+  try{
     if(action==='connect'){
+      const keep=!!credentials||(!privateMode&&$('#keepToken').checked)
+      if(!privateMode){
+        endpoint=credentials?.url||getURL()
+        secret=credentials?.token||$('#secret').value.trim()
+        if(!credentials)$('#secret').value=''
+        if(!secret)throw Error('Nhập khóa từ menu BrightPen.')
+      }
+      const a=await request({action:'connect'})
       if(!/^[\w-]+$/.test(a.book))throw Error('Thiếu ID bảng tính.')
-      connected=a.book
-      base=JSON.parse(storage?.getItem('bpBase:'+connected)||'{}')
-      if(!a.version&&!a.hasWords)remember({version:'',vocab:a.vocab})
-      note=a.version?'Đã có bản lưu trên Sheets. Trên máy mới, hãy chọn Tải về máy.':a.hasWords?'Bảng đã có từ. Chọn Nhập từ Sheets trước khi lưu.':'Bảng mới. Chọn Lưu lên Sheets trên máy đang có dữ liệu.'
-      render();return
+      connected=a.book;remembered=false
+      if(!privateMode){
+        try{storage?.setItem('bpEndpoint',endpoint)}catch{}
+        try{
+          if(keep){if(!credentials)await vaultAccess('write',await sealToken(endpoint,secret));remembered=true}
+          else if(window.indexedDB)await vaultAccess('delete')
+        }catch{msg('Không cập nhật được khóa ghi nhớ. Kiểm tra bộ nhớ trình duyệt.')}
+      }
+      if(meta.book!==connected){
+        meta={book:connected,version:'',vocab:a.vocab,stamp:0,dirty:true,auto:true}
+        const old=JSON.parse(storage?.getItem('bpBase:'+connected)||'null')
+        if(a.version||a.hasWords){
+          if(old&&old.version===a.version&&old.vocab===a.vocab){
+            meta.version=a.version
+            meta.block='Kết nối lần đầu sau nâng cấp. Nếu máy này có bản mới nhất, chọn Lưu lên Sheets. Trên máy thứ hai chọn Tải về máy.'
+          }else meta.block='Đã có dữ liệu trên Sheets. Chọn Tải về máy để nhận bản mới. Nếu máy này có bài riêng, hãy xuất JSON trước.'
+        }else meta.block='Bảng trống. Chọn Lưu lên Sheets từ thiết bị có dữ liệu mới nhất.'
+        commitLocal()
+      }
+      if(page===9)render()
+      note=meta.block||'Đã kết nối.'
+      if(meta.auto&&!meta.block)queued=true
+      return
     }
-    if(action==='pull'||action==='read'){
-      if(action==='pull'&&a.state&&!replaceState(JSON.parse(a.state)))return ui('Đã hủy tải.')
+    if(!connected)throw Error('Cần kết nối trước.')
+    if(action==='reports'){
+      if(confirm('Thay 11 tab báo cáo bằng dữ liệu hiện tại?')){
+        await request({action:'reports',book:connected,reports:sheetReports()});note='Đã xuất 11 báo cáo.'
+      }
+      return
+    }
+    if(action==='read'){
+      const a=await request({action:'read',book:connected});requireBook(a)
+      if(a.version!==(meta.version||''))return pauseSync('Bản trên Sheets đã đổi. Hãy xuất JSON và tải về trước khi nhập từ.')
+      if(!confirm('Gộp Vocabulary vào máy? Các từ trùng ưu tiên thông tin không trống từ Sheets.'))return
       const n=mergeRows(a.rows)
-      remember({version:action==='pull'?a.version:base.version||'',vocab:a.vocab})
-      if(action==='pull'&&a.state)render()
-      ui((action==='pull'&&a.state?'Đã tải tiến độ và bài viết. ':'')+'Đã nhập '+n+' dòng từ vựng.')
-    }else if(action==='push'){
-      remember({version:a.version,vocab:a.vocab})
-      ui('Đã lưu lên Google Sheets lúc '+new Date().toLocaleTimeString('vi-VN')+'.')
-    }else ui('Đã xuất 11 báo cáo.')
+      meta.vocab=a.vocab;meta.block='';meta.dirty=true;commitLocal()
+      note='Đã nhập '+n+' dòng.';queued=true;render();return
+    }
+    if(action==='pull')return await reconcile(true)
+    if(action==='push')return await upload(true)
+    if(meta.dirty&&!meta.pending)return await upload()
+    const a=await request({action:'connect'});requireBook(a)
+    if(a.version!==meta.version||a.vocab!==meta.vocab)await reconcile()
+    else if(meta.dirty)await upload()
+    else{note='Đã kiểm tra. Không có bản mới.';retryAt=0;backoff=0}
   }catch(e){
-    if(action==='connect')secret=''
-    ui((e.message||String(e))+' Nếu kết nối gián đoạn, hãy kiểm tra bảng trước khi ghi lại.')
-  }finally{busy=false}
+    issue=String(e.message||e)
+    if(action==='connect'){
+      connected='';secret=''
+      if(credentials&&!/khóa không đúng/i.test(issue))issue+=' Bấm Thử kết nối lại khi có mạng.'
+    }
+    if(/Máy khác|Vocabulary đã thay đổi|Bảng vừa thay đổi/.test(issue)){
+      try{await reconcile()}catch(err){issue=err.message}
+    }else if(/quá lớn|dữ liệu không hợp lệ|thiếu từ hoặc nghĩa/i.test(issue)){
+      pauseSync(issue)
+    }else if(/khóa không đúng/i.test(issue)){
+      connected='';secret='';remembered=false
+      try{await vaultAccess('delete')}catch{}
+      if(page===9)render()
+    }else{
+      backoff=Math.min(120000,backoff?backoff*2:12000)
+      retryAt=Date.now()+backoff
+    }
+  }finally{
+    busy=false;paint()
+    if(queued||meta.dirty&&connected&&meta.auto&&!meta.block&&!offline()){
+      queued=false;planSync(Math.max(350,retryAt-Date.now()+50))
+    }
+  }
+}
+async function reconnect(){
+  if(connected||busy||privateMode)return
+  try{
+    const item=await vaultAccess('read')
+    if(item&&validExec(item.url)&&!connected&&!busy){
+      await syncData('connect',{url:item.url,token:await unsealToken(item)})
+    }
+  }catch{issue='Chưa mở được khóa đã lưu. Nhập lại nếu cần.';paint()}
+}
+function wake(){
+  if(document.hidden)return
+  retryAt=0
+  if(!connected){if(!privateMode&&window.indexedDB&&Date.now()>=retryAt)reconnect();return}
+  if(Date.now()-lastTry>3000||meta.dirty)planSync(350)
+}
+function startSync(){
+  paint()
+  if(!window.addEventListener)return
+  if(window.indexedDB)reconnect()
+  for(const event of ['keydown','pointerdown','input','scroll'])document.addEventListener(event,()=>{activeAt=Date.now()},{passive:true})
+  window.addEventListener('online',wake)
+  window.addEventListener('offline',paint)
+  window.addEventListener('focus',wake)
+  window.addEventListener('storage',e=>{if(e.key==='bp3'&&e.newValue!==disk){stale=true;paint()}})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(meta.dirty)planSync(0)}else wake()})
+  setInterval(()=>{
+    if(!document.hidden&&!busy&&Date.now()-lastTry>55000&&!offline()){
+      if(connected)planSync(0);else if(issue&&window.indexedDB)reconnect()
+    }
+  },60000)
 }
 function backup(){download('BrightPen-'+today()+'.json',JSON.stringify(s))}
 function exportWork(){download('BrightPen-writing.txt',s.saved.map(x=>x.date+' · '+x.title+'\n'+x.body).join('\n\n'),'text/plain')}
-function replaceState(data){
+function validateState(data){
   if(data?.version!==3||!Array.isArray(data.words)||!data.words.length||!data.words.every(Array.isArray)||!data.plan.every(x=>Number.isSafeInteger(x.id)&&/^\d\d:\d\d$/.test(x.t)&&Number.isInteger(x.a)&&/^\d+$/.test(x.m))||!Array.isArray(data.history))throw Error('Tệp không đúng định dạng BrightPen 3.')
+  if(!['saved','mistakes','sessions','favorites','reports'].every(k=>Array.isArray(data[k])))throw Error('Dữ liệu không đầy đủ.')
+  delete data._write;delete data._local
+  return data
+}
+function replaceState(data){
+  validateState(data)
   if(!confirm('Thay dữ liệu trên trình duyệt bằng bản vừa tải? Hãy xuất JSON trước nếu cần giữ bản hiện tại.'))return false
-  s=data;w=0;page=9;save();render();return true
+  s=data;w=0;page=9;render();return true
 }
 async function restore(f){
   if(!f)return
-  try{if(replaceState(JSON.parse(await f.text()))){clearBase()}}catch(e){msg(e.message)}
+  try{if(busy)return msg('Chờ đồng bộ xong.');if(replaceState(JSON.parse(await f.text()))){pauseSync('Đã khôi phục JSON. Chọn Lưu lên Sheets nếu muốn dùng bản này.')} }catch(e){msg(e.message)}
 }
 async function notifications(){
   if(!window.Notification)return msg('Trình duyệt chưa hỗ trợ thông báo.')
@@ -992,5 +1271,6 @@ $('main').innerHTML=[
 ()=>`<div class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgMjE1Ij4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIj48c3RvcCBzdG9wLWNvbG9yPSIjY2VlZmQ4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOGNkOWFmIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxjaXJjbGUgY3g9IjQxMCIgY3k9IjkxIiByPSI2OSIgZmlsbD0iI2ZmZGE3MCIvPgo8cGF0aCBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuODgiIGQ9Ik00NyA3OXEwLTE1IDI1LTE1YTI5IDI5IDAgMDE1NiAwcTIzLTUgMjkgMTVNNDQ1IDU4cTQtMTIgMTgtMTJhMjAgMjAgMCAwMTM5LTFxMjItMSAyMyAxMyIvPgo8cGF0aCBmaWxsPSJ1cmwoI2cpIiBkPSJNMCAyMTVROTEgODQgMjUwIDEzMFQ1NjAgNzlWMjE1Ii8+CjxwYXRoIGZpbGw9IiM1OWJkOTEiIGQ9Ik0zNiAyMTVRMTA1IDE0NCAyMzQgMTg2VDU2MCAxMTdWMjE1Ii8+CjxnIHN0cm9rZT0iIzI0NDkzZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgo8cGF0aCBmaWxsPSJub25lIiBkPSJNMTY5IDM4cTYtMSAxMCA1IDMtOCAxMS05bS01NSA0cTQgMCA3IDQgMS01IDYtNyIvPgo8cGF0aCBkPSJNOTMgMjE1cS0zOC00NS0xNy01NCAxMS00IDIzIDIyLTctNTIgMTEtNTEgMTYgMiA1IDU0IDE5LTMzIDMxLTIxdC0yMyA1MCIgZmlsbD0iIzE4ODk2MSIvPgo8cGF0aCBkPSJNMjI4IDE5M3EtMS01OSA2Ni01OHQ2MiA1OCIgZmlsbD0iI2ZmYjYzZSIvPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOCAyODggOTUpIj4KPHBhdGggZmlsbD0iI2ZmZmRmMiIgZD0iTTIyNSA4N1ExOTYgMTMgMjIzIDEwcTIyLTYgNDMgNTRsMjgtMnEtMS01NyAyMS01NiAyNyAxIDEyIDcxYzU5IDU2IDQgODQtNDggODJzLTk5LTIyLTU0LTcyWiIvPgo8cGF0aCBzdHJva2U9IiNmZmI0YTAiIHN0cm9rZS13aWR0aD0iMTAiIGQ9Ik0yMjkgMzFsMTQgMzZtNjktNDItMiAzOSIvPgo8ZyBmaWxsPSIjZmZiOWE3IiBzdHJva2U9Im5vbmUiPjxlbGxpcHNlIGN4PSIyMjgiIGN5PSIxMzAiIHJ4PSIxMiIgcnk9IjYiLz48ZWxsaXBzZSBjeD0iMzI3IiBjeT0iMTMwIiByeD0iMTIiIHJ5PSI2Ii8+PC9nPgo8ZyBmaWxsPSJub25lIj48Y2lyY2xlIGN4PSIyNDgiIGN5PSIxMTEiIHI9IjIxIi8+PGNpcmNsZSBjeD0iMzA2IiBjeT0iMTExIiByPSIyMSIvPjxwYXRoIGQ9Ik0yNjkgMTA5cTgtNSAxNiAwbS01OC0yLTE3LTZtMTE3IDYgMTQtNW0tNzEgMjZxNiA3IDEyIDAiLz48L2c+CjxwYXRoIHN0cm9rZS13aWR0aD0iNiIgZD0iTTI1MSAxMTB2Nm01MS02djYiLz4KPC9nPgo8cGF0aCBmaWxsPSIjZGRhMzZkIiBkPSJNMTIxIDE5MGgzOTJ2MjdIMTIxeiIvPgo8cGF0aCBmaWxsPSIjZmZmZWY1IiBkPSJNMTgyIDE5NmwyMy0xOXEyOS05IDc0IDUgMzEtMTMgNzgtNGwyNiAyMC0xMDEgNHoiLz48cGF0aCBkPSJNMjc5IDE4MmwzIDIwIi8+CjxwYXRoIGZpbGw9IiNmZjk3NWMiIGQ9Ik0xODcgMTM3bDgtNiA0NyA1MCAzIDEyLTEyLTV6Ii8+CjxlbGxpcHNlIGZpbGw9IiNmZmZkZjIiIGN4PSIyMTEiIGN5PSIxNzMiIHJ4PSIyMSIgcnk9IjE3Ii8+PGVsbGlwc2UgZmlsbD0iI2ZmZmRmMiIgY3g9IjMzNiIgY3k9IjE3OSIgcng9IjIxIiByeT0iMTQiLz4KPHBhdGggZmlsbD0iI2ZmZjdkZiIgZD0iTTM4MyAxNTBoMTAwdjQwSDM4M3oiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiM3MTY3YmYiIHN0cm9rZS13aWR0aD0iNyIgZD0iTTQ4MCAxNzBoLTk0cS0xMCAxMiAwIDIwaDk0Ii8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5MjVhIiBzdHJva2Utd2lkdGg9IjYiIGQ9Ik0zOTUgMTUwaDg4cTggMTAgMCAxN2gtODgiLz4KPHBhdGggZmlsbD0iIzE4ODk2MSIgZD0iTTQxNiAxMTdoNDB2MzNoLTQweiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik00NTYgMTIycTIyIDcgMCAyMSIvPjxwYXRoIHN0cm9rZT0iI2ZmZiIgZmlsbD0ibm9uZSIgZD0iTTQzMCAxMDhxLTgtNiAwLTE0dDAtMTRtMTEgMjVxLTUtNiAxLTEyIi8+CjwvZz48L3N2Zz4K" alt=""><div><small>MỤC TIÊU 2027　/　${s.e?'IELTS 6.5':'VSTEP B2'}</small><h1>Chào Lên, cùng học nhé!</h1><p>Cùng hoàn thành bộ 5 câu luyện viết tiếng Anh.</p><div class="line" style="margin-top:18px"><div class="bar"><b style="width:${20*n}%"></b></div><b>${n}/5 câu đã viết</b></div></div></div><div class="grid"><div>${editor()+summaryCard()}</div><aside>${schedule()+word()}</aside></div>`,
 vocab,()=>'<section class="line flex">'+btn('Viết câu','mode=0;render()',!mode?'primary':'')+btn('Thi thử Writing','mode=1;feedback=false;render()',mode?'primary':'')+'<small>'+test()+' · '+(s.e?'Mục tiêu 6.5':'Bậc 4 · Điểm tổng kết 6,0–8,0')+'</small></section>'+editor(),()=>schedule(true)+monthGrid(),()=>'<section>'+head(4,'Bài đã lưu')+btn('So sánh bài','compare()')+btn('Xuất TXT','exportWork()')+'<p class="muted">Bản nháp tự lưu trong mục luyện viết. Các phiên bản bạn chọn lưu sẽ xuất hiện ở đây trên trình duyệt này.</p>'+s.saved.map(x=>'<details class="item"><summary><b>'+esc(x.title)+'</b> · '+esc(x.date)+'</summary><p style="white-space:pre-wrap">'+esc(x.body)+'</p></details>').join('')+'</section>',quizHome,cards,errors,mockHome,account,stats,voice][page]();filterWords();updatePlayer();timer();tick()}
 render()
+startSync()
 
 </script></body></html>
