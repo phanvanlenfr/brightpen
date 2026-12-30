@@ -138,6 +138,11 @@ a{color:#08795b}
 #syncPanel button{margin-right:6px}
 #syncMessage{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:650px){.syncRow{text-align:left;margin:10px auto 0}#syncTop{width:100%}}
+
+.bulk{margin:14px 0 4px;gap:8px}
+#deletePicked{color:#aa253f;background:#ffedf1;border-color:#ffd2db}
+#deletePicked:disabled{opacity:.54}
+.pick{width:18px;height:18px;accent-color:#08795b;vertical-align:middle;margin-right:8px}
 </style><body>
 <header><div class="wrap"><div class="brand line"><svg style="width:36px;height:36px" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#098461"/><path fill="white" d="M6 11Q13 10 19 15V32Q13 27 6 28M21 15Q28 10 34 11V28Q27 27 21 32"/><circle cx="20" cy="8" r="4" fill="#ffda62"/></svg>BrightPen</div><nav></nav><div class="line"><select aria-label="Mục tiêu" id="exam" onchange="s.e=this.selectedIndex;render()"><option>VSTEP B2</option><option>IELTS 6.5</option></select><button class="avatar" onclick="go(9)" aria-label="Đồng bộ">PL</button></div></div></header>
 <div id="sub"></div><div class="syncRow"><button onclick="go(9)" id="syncTop" aria-live="polite">Đồng bộ</button></div><main></main><dialog></dialog><div hidden id="toast"></div>
@@ -335,6 +340,7 @@ function speak(i,us=false,speed=1){
   const a=new Audio(s.words[i][us?16:15]);a.playbackRate=speed;a.play().catch(()=>say(s.words[i][0],us,speed))
 }
 function word(){
+  if(!s.words.length)return emptyWords()
   let [t,p,v,e]=s.words[w]
   return group('Từ vựng hôm nay','<div class="row"><b class="word">'+esc(t)+'</b>'+btn('Đổi từ','w=(w+1)%s.words.length;render()','plain green')+'</div><small>'+esc(p)+'</small><p>'+esc(v)+'</p><div class="example">'+esc(e)+'</div>'+btn(I(5)+'UK','speak(w)','soft')+' '+btn('US','speak(w,true)')+' '+btn('Thẻ nhớ','go(6)','plain'))
 }
@@ -362,12 +368,10 @@ function storeWord(i){
   if(r[4]&&!band.includes(r[4]))return $('#status').textContent='Level cần từ A1 đến C1.'
   r[18]||=uid()
   if(i<0)i=s.words.length
-  s.words[i]=r;w=i;$('dialog').close();render()
+  const copy=s.words.slice();copy[i]=r
+  $('dialog').close();changeWords(copy)
 }
-function removeWord(i){
-  if(s.words.length<2)return msg('Giữ lại ít nhất một từ.')
-  if(confirm('Xóa từ '+s.words[i][0]+' khỏi kho?')){s.words.splice(i,1);w=0;render()}
-}
+function removeWord(i){moveToBin([i])}
 function combineRows(rows){
   let copy=s.words.slice(),n=0
   for(let row of rows){
@@ -383,7 +387,7 @@ function combineRows(rows){
   if(new Set(copy.map(a=>norm(a[0]))).size!==copy.length)throw Error('ID và từ bị trùng. Hãy kiểm tra bảng.')
   return {copy,n}
 }
-function mergeRows(rows){let {copy,n}=combineRows(rows);s.words=copy;save();return n}
+function mergeRows(rows){let {copy,n}=combineRows(rows);putWords(s,checkedRows(copy),'Nhập từ');save();return n}
 function pasteSheet(){
   pop('Dán từ Google Sheets','<p>Thứ tự nhanh: English, Vietnamese, IPA, Example. Hoặc dán cả hàng tiêu đề theo mẫu Vocabulary.tsv.</p><textarea id="rows"></textarea>'+btn('Nhập từ','pasteRows()','primary')+'<p id="status"></p>')
 }
@@ -401,19 +405,21 @@ function fav(i){
 }
 function filterWords(){
   if(!$('#list'))return
+  if($('#deletePicked')){$('#deletePicked').disabled=true;$('#deletePicked').textContent='Xóa đã chọn (0)'}
   $('#list').innerHTML=s.words.map((a,i)=>{
     let [t,p,v,e,l,c]=a,r=progress(t),f=s.favorites.includes(t)
     if(!norm(a.join(' ')).includes(norm($('#search').value))||($('#topic').value&&c!==$('#topic').value)||($('#lev').value&&l!==$('#lev').value)||($('#fav').checked&&!f)||($('#master').value&&+$('#master').value!==r.level))return ''
-    return `<div class="item"><div class="row flex"><div><b>${esc(t)}</b>　<small>${esc(p)} · ${esc(l)} · ${esc(c)}</small><br>${esc(v)}</div><div>${btn(f?'★':'☆','fav('+i+')','plain')+btn('UK','speak('+i+')','soft')+btn('US','speak('+i+',true)')+btn('Sửa','editWord('+i+')')+btn('Xóa','removeWord('+i+')','plain')}</div></div>
+    return `<div class="item"><div class="row flex"><div><input class="pick" type="checkbox" aria-label="Chọn ${esc(t)}" value="${i}" onchange="countPicked()"> <b>${esc(t)}</b>　<small>${esc(p)} · ${esc(l)} · ${esc(c)}</small><br>${esc(v)}</div><div>${btn(f?'★':'☆','fav('+i+')','plain')+btn('UK','speak('+i+')','soft')+btn('US','speak('+i+',true)')+btn('Sửa','editWord('+i+')')+btn('Xóa','removeWord('+i+')','plain')}</div></div>
     <details><summary>Mức ${r.level}/5 · ${r.level?'Ôn '+new Date(r.due).toLocaleDateString('vi-VN'):'Chưa học'}</summary><p>${esc(e)}</p>${fields.slice(7,14).map((x,j)=>a[j+7]?'<p>'+x+' · '+esc(a[j+7])+'</p>':'').join('')}${esc(a[17])}</details></div>`
   }).join('')||'<p>Không tìm thấy từ phù hợp.</p>'
 }
 const selectFilter=(id,label,arr)=>'<select id="'+id+'" aria-label="'+label+'"><option value="">'+label+'</option>'+options(arr)+'</select>'
 function vocab(){
-  return group('Kho từ · '+s.words.length,'<p class="line flex">'+btn('+ Thêm từ','editWord()','primary')+btn('Dán Google Sheets','pasteSheet()')+btn('Xuất TSV','exportSheet()')+btn('Đồng bộ','go(9)')+btn('Luyện tập','go(5)','soft')+'</p><div oninput="filterWords()"><input id="search" placeholder="Tìm từ, nghĩa hoặc ví dụ…"><div class="field">'+selectFilter('topic','Mọi chủ đề',topics())+selectFilter('lev','Trình độ',band)+selectFilter('master','Mức ghi nhớ',[0,1,2,3,4,5])+'<label><input type="checkbox" id="fav"> Yêu thích</label></div></div><div id="list"></div>')
+  return group('Kho từ · '+s.words.length,'<p class="line flex">'+btn('+ Thêm từ','editWord()','primary')+btn('Dán Google Sheets','pasteSheet()')+btn('Xuất TSV','exportSheet()')+btn('Đồng bộ','go(9)')+btn('Luyện tập','go(5)','soft')+btn('Thùng rác · '+(s.trash||[]).length,'openBin()','soft')+'</p><div oninput="filterWords()"><input id="search" placeholder="Tìm từ, nghĩa hoặc ví dụ…"><div class="field">'+selectFilter('topic','Mọi chủ đề',topics())+selectFilter('lev','Trình độ',band)+selectFilter('master','Mức ghi nhớ',[0,1,2,3,4,5])+'<label><input type="checkbox" id="fav"> Yêu thích</label></div></div><div class="line flex bulk"><button onclick="selectShown()">Chọn / bỏ chọn các từ đang hiện</button><button disabled id="deletePicked" onclick="deletePicked()">Xóa đã chọn (0)</button></div><div id="list"></div>')
 }
 let flipped=false,reverse=false
 function cards(){
+  if(!s.words.length)return emptyWords()
   let a=s.words[w],back=flipped!==reverse
   return group('Thẻ nhớ · '+(w+1)+' / '+s.words.length,`<div class="center"><p>${btn('Đảo chiều','reverse=!reverse;flipped=false;render()')+btn('Trộn','w=Math.floor(Math.random()*s.words.length);flipped=false;render()')}</p>
     <div class="soft" style="padding:36px 12px;border-radius:22px;cursor:pointer" onclick="flipped=!flipped;render()">
@@ -424,7 +430,7 @@ function cards(){
 }
 function rate(ok){mark(s.words[w][0],ok);w=(w+1)%s.words.length;flipped=false;render()}
 document.addEventListener('keydown',e=>{
-  if(page!==6||$('dialog').open||!['ArrowLeft','ArrowRight',' '].includes(e.key))return
+  if(!s.words.length||page!==6||$('dialog').open||!['ArrowLeft','ArrowRight',' '].includes(e.key))return
   e.preventDefault()
   if(e.key===' ')flipped=!flipped
   else{w=(w+s.words.length+(e.key==='ArrowLeft'?-1:1))%s.words.length;flipped=false}
@@ -433,6 +439,92 @@ document.addEventListener('keydown',e=>{
 
 </script>
 <script>
+// Stable IDs join Vocabulary with the last committed snapshot. No changes until validation succeeds.
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+const rowMap=rows=>new Map(rows.map(r=>[r[18],r]))
+function checkedRows(rows,known=[]){
+  const names=new Set(), ids=new Set(),byName=new Map(known.map(r=>[norm(r[0]),r[18]]))
+  const out=[]
+  rows.forEach((raw,i)=>{
+    const r=cleanRow(raw)
+    if(!r.some(Boolean))return
+    if(!r[0]||!r[2])throw Error('Dòng '+(i+2)+' thiếu English hoặc Vietnamese. Hoàn thành dòng hoặc xóa cả dòng.')
+    const name=norm(r[0])
+    r[18] ||= byName.get(name)||uid()
+    if(!name||names.has(name)||ids.has(r[18]))throw Error('Từ hoặc ID trùng ở dòng '+(i+2)+'. Kiểm tra cột A và S.')
+    ids.add(r[18]);names.add(name);out.push(r)
+  })
+  return out
+}
+function mergeChanges(base,local,remote){
+  const [B,L,R]=[base,local,remote].map(rowMap),out=[]
+  for(const id of new Set([...R.keys(),...L.keys()])){
+    const b=B.get(id),l=L.get(id),r=R.get(id)
+    function conflict(){throw Error('Hai nơi cùng sửa hoặc xóa “'+(b||l||r)[0]+'”. Xuất JSON trước khi chọn bản giữ lại.')}
+    const pick=(x,y,z)=>x===y?z:x===z||y===z?y:conflict()
+    let row
+    if(same(l,b))row=r
+    else if(same(r,b)||same(l,r))row=l
+    else if(b&&l&&r)row=b.map((v,j)=>pick(v,l[j],r[j]))
+    else conflict()
+    if(row)out.push(row)
+  }
+  return checkedRows(out)
+}
+function putWords(data,rows,source){
+  const old=rowMap(data.words),next=rowMap(rows)
+  const trash=new Map((data.trash||[]).map(x=>[x.row[18],x]))
+  const learning=new Map()
+  for(const [id,row] of old){
+    const t=row[0],review=data.review['#'+t],favorite=data.favorites.includes(t)
+    learning.set(id,{review,favorite})
+    if(!next.has(id))trash.set(id,{row,review,favorite,source,at:Date.now()})
+    delete data.review['#'+t]
+  }
+  data.favorites=[]
+  const rename=new Map()
+  for(const [id,row] of next){
+    const record=learning.get(id)||trash.get(id)
+    if(record?.review)data.review['#'+row[0]]=record.review
+    if(record?.favorite)data.favorites.push(row[0])
+    if(old.has(id))rename.set(old.get(id)[0],row[0])
+    trash.delete(id)
+  }
+  for(const item of [...(data.round?.items||[]),...data.mistakes]){
+    if(rename.has(item.word))item.word=rename.get(item.word)
+  }
+  data.words=rows;data.trash=[...trash.values()]
+}
+function changeWords(rows,source='BrightPen'){
+  putWords(s,checkedRows(rows),source);w=0;flipped=false;render()
+}
+function moveToBin(indices){
+  const ids=new Set(indices)
+  const removed=s.words.filter((r,i)=>ids.has(i))
+  if(!removed.length)return msg('Chọn từ muốn xóa.')
+  if(!confirm('Chuyển '+removed.length+' từ vào thùng rác trên mọi thiết bị?\n'+removed.slice(0,6).map(r=>r[0]).join(', ')+(removed.length>6?'…':'')+'\nCó thể khôi phục cả mức ghi nhớ.'))return
+  changeWords(s.words.filter((r,i)=>!ids.has(i)))
+  msg('Đã chuyển '+removed.length+' từ vào thùng rác.')
+}
+function selectedRows(){return [...document.querySelectorAll('#list .pick')]}
+function selectShown(){let a=selectedRows(),all=a.every(x=>x.checked);a.forEach(x=>x.checked=!all);countPicked()}
+function countPicked(){let n=selectedRows().filter(x=>x.checked).length;$('#deletePicked').textContent='Xóa đã chọn ('+n+')';$('#deletePicked').disabled=!n}
+function deletePicked(){moveToBin(selectedRows().filter(x=>x.checked).map(x=>Number(x.value)))}
+function openBin(){
+ const a=s.trash||[]
+ pop('Thùng rác · '+a.length,a.length?'<p>Khôi phục từ cùng lịch ôn và mức ghi nhớ. Từ ở đây không tự hết hạn.</p>'+btn('Khôi phục tất cả','recoverWords()','primary')+[...a].reverse().map((x,i)=>'<div class="item"><div class="row flex"><b>'+esc(x.row[0])+'</b>'+btn('Khôi phục','recoverWords('+(a.length-i-1)+')','soft')+'</div>'+esc(x.row[2])+'<br><small>'+esc(x.source)+' · '+new Date(x.at).toLocaleString('vi-VN')+' · Mức '+Number(x.review?.level||0)+'/5</small></div>').join(''):'<p>Chưa có từ nào trong thùng rác.</p>')
+}
+function recoverWords(i){
+ const a=i===undefined?s.trash:[s.trash[i]]
+ if(a.length>1&&!confirm('Khôi phục '+a.length+' từ?'))return
+ try{
+   const rows=checkedRows([...s.words,...a.map(x=>x.row)])
+   $('dialog').close();changeWords(rows);msg('Đã khôi phục '+a.length+' từ.')
+ }catch{msg('Đã có từ hoặc ID trùng trong kho. Hãy đổi tên từ trùng trước.')}
+}
+function emptyWords(){return group('Kho từ đang trống','<p>Thêm từ hoặc khôi phục từ thùng rác để học tiếp.</p>'+btn('Kho từ','go(1)','primary')+btn('Thùng rác','openBin()'))}
+
+</script><script>
 const code=n=>'Q'+String(n).padStart(2,'0')+' · '+types[n-1]
 const skill=n=>n<=15?'Từ vựng':n<=23?'Ngữ pháp':n<=32?'Viết':n<=35?'Nghe':n<=38?'Nói':'Đọc'
 function pool(words=s.words){
@@ -629,7 +721,7 @@ function recorder(){
   return '<p>'+btn(recording?'Dừng ghi':'Thu âm','recordToggle()','primary')+' '+btn('Nhận diện lời nói','recognize()')+'</p><div id="player"></div><p id="trans">'+esc(transcript)+'</p><small>Bản ghi gần nhất chỉ nằm trong bộ nhớ tạm. Tải xuống trước khi ghi tiếp. Nhận diện lời nói có thể dùng dịch vụ trực tuyến của trình duyệt.</small>'
 }
 function voice(){
-  return group('Phát âm · Nghe và nói lại','<p><label>Văn bản mẫu<input id="ref" value="'+esc(refText||s.words[w][0])+'" oninput="refText=this.value"></label></p>'+btn('UK',"say($('#ref').value)")+btn('US',"say($('#ref').value,true)")+btn('Chậm',"say($('#ref').value,false,.65)")+
+  return group('Phát âm · Nghe và nói lại','<p><label>Văn bản mẫu<input id="ref" value="'+esc(refText||s.words[w]?.[0]||'')+'" oninput="refText=this.value"></label></p>'+btn('UK',"say($('#ref').value)")+btn('US',"say($('#ref').value,true)")+btn('Chậm',"say($('#ref').value,false,.65)")+
     recorder()+'<p id="score"></p><small>Nhận diện lời nói để đối chiếu văn bản, không chấm điểm phát âm.</small>')
 }
 function updatePlayer(){
@@ -940,7 +1032,7 @@ function commitLocal(){
 function persistLocal(){
   const body=JSON.stringify(s)
   if(body===previous){paint();return}
-  previous=body
+  previous=body;delete meta.mirroring
   meta.dirty=true
   commitLocal()
   planSync(4200)
@@ -973,8 +1065,8 @@ function account(){
   <p><small>Thay đổi được gửi sau khoảng 4 giây. Quiz được gửi ngay khi kết thúc. Khi mở lại trang hoặc có mạng, BrightPen kiểm tra bản mới. Kiểm tra định kỳ mỗi phút khi tab hiển thị.</small></p>
   ${meta.block?'<div class="bad">Trước khi chọn một bản, hãy xuất JSON để giữ cả bài chưa gửi. Tải về sẽ thay dữ liệu trên máy. Lưu lên sẽ thay bản trên Sheets.</div>':''}
   <p>${btn('Kiểm tra ngay',"syncData('now')",'primary')+btn('Tải về máy',"syncData('pull')")+btn('Lưu lên Sheets',"syncData('push')")}</p>
-  <hr><h3>Bảng Vocabulary</h3><p>Khi chỉnh trực tiếp bảng tính, nhập lại các dòng đã sửa trước khi lưu. Giữ nguyên ID và tiêu đề.</p>
-  ${btn('Nhập từ Sheets',"syncData('read')")+btn('Xuất 11 tab báo cáo',"syncData('reports')")}
+  <hr><h3>Bảng Vocabulary</h3><p>Thêm từ với English và Vietnamese. Để trống ID cho từ mới. Giữ ID khi sửa, xóa cả dòng khi bỏ từ. Xóa từ 2 dòng trở lên cần xác nhận trên web. Thùng rác ở Kho từ.</p>
+  ${btn('Đối chiếu lại',"syncData('read')")+btn('Xuất 11 tab báo cáo',"syncData('reports')")}
   <hr><p>${privateMode?'Đang dùng phiên Google riêng tư.':remembered?'Đã ghi nhớ TOKEN trên trình duyệt này.':'TOKEN chỉ dùng cho phiên hiện tại.'}</p>
   ${!privateMode&&!remembered?btn('Ghi nhớ trên máy này','rememberNow()','soft'):''}
   ${btn('Ngắt kết nối và quên TOKEN','disconnect()')}`:
@@ -1039,43 +1131,59 @@ function accept(a,dirty=false){
 function editing(){
   return recording||$('dialog')?.open||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)
 }
-function applySnapshot(a){
-  const old=s
-  try{
-    if(a.state)s=validateState(JSON.parse(a.state))
-    const merged=combineRows(a.rows)
-    s.words=merged.copy
-  }catch(e){s=old;throw e}
+function requireBook(a){if(a.book!==connected)throw Error('Sai bảng tính. Kiểm tra lại URL.')}
+function applySnapshot(a,keepLocal=false){
+  const base=a.state?validateState(JSON.parse(a.state)):null
+  const data=keepLocal||!base?JSON.parse(JSON.stringify(s)):base
+  const original=(base?.words||[]).map(cleanRow)
+  const remote=checkedRows(a.rows,original.length?original:data.words)
+  const rows=keepLocal&&base?mergeChanges(original,data.words.map(cleanRow),remote):remote
+  const next=rowMap(rows)
+  const removed=data.words.filter(x=>!next.has(x[18]))
+  if(removed.length>=2&&!confirm('Sheets sẽ chuyển '+removed.length+' từ vào thùng rác BrightPen.\n'+removed.slice(0,6).map(x=>x[0]).join(', ')+(removed.length>6?'…':'')+'\nXác nhận? Hủy để giữ nguyên trên máy và tạm dừng.')){
+    return pauseSync('Đã hoãn xóa. Hoàn tác trên Sheets nếu xóa nhầm, rồi chọn Đối chiếu lại. Bạn cũng có thể xác nhận lại tại đây.')
+  }
+  const direct=!base||!same(original,remote)||!same(remote,a.rows)
+  if(!same(data.words.map(cleanRow),rows))putWords(data,rows,'Google Sheets')
+  if(!Array.isArray(data.trash))data.trash=[]
+  s=data
   previous=JSON.stringify(s)
   w=0;feedback=false;flipped=false
-  accept(a,!a.state)
+  meta.mirroring=!!base&&direct&&!keepLocal
+  accept(a,keepLocal||direct)
   render()
-}
-function requireBook(a){
-  if(a.book!==connected)throw Error('Sai bảng tính. Ngắt kết nối và kiểm tra lại URL.')
 }
 async function upload(force=false){
   if(diskChanged())return
   let v=meta.version||'',h=meta.vocab
   if(force){
     const latest=await request({action:'connect'});requireBook(latest)
-    if(latest.version!==meta.version||latest.vocab!==meta.vocab){
-      if(!confirm('Bản trên Sheets khác với máy. Tải bản sao JSON của máy trước, rồi chỉ xác nhận nếu muốn ghi đè cả tiến độ lẫn từ vựng trên Sheets.'))return
+    if(latest.hasWords||latest.version!==meta.version||latest.vocab!==meta.vocab){
+      const differs=latest.version!==meta.version||latest.vocab!==meta.vocab
+      if(differs&&!confirm('Bản trên Sheets khác với máy. Chỉ xác nhận nếu muốn thay tiến độ và từ vựng trên Sheets bằng bản của máy này.'))return
       const other=await request({action:'pull',book:connected})
       requireBook(other)
       if(latest.version!==other.version||latest.vocab!==other.vocab)throw Error('Có thay đổi mới, hãy kiểm tra lại.')
-      if(other.state)download('BrightPen-Sheets-'+Date.now()+'.json',other.state)
-    }
-    if(!confirm('Lưu toàn bộ tiến độ và từ vựng của máy này lên Sheets?'))return
+      const active=rowMap(s.words),removed=checkedRows(other.rows,s.words).filter(r=>!active.has(r[18]))
+      if(removed.length>=2&&!confirm('Ghi đè sẽ bỏ '+removed.length+' từ khỏi Vocabulary. Chuyển vào thùng rác và tiếp tục?'))return
+      if(differs&&other.state)download('BrightPen-Sheets-'+Date.now()+'.json',other.state)
+      if(!confirm('Lưu toàn bộ tiến độ và từ vựng của máy này lên Sheets?'))return
+      const prior=other.state?JSON.parse(other.state):{}
+      const trash=new Map((s.trash||[]).map(x=>[x.row[18],x]))
+      for(const x of prior.trash||[])if(!active.has(x.row[18])&&!trash.has(x.row[18]))trash.set(x.row[18],x)
+      for(const row of removed)if(!trash.has(row[18]))trash.set(row[18],{row,review:prior.review?.['#'+row[0]],favorite:prior.favorites?.includes(row[0]),at:Date.now(),source:'Ghi đè'})
+      s.trash=[...trash.values()];previous=JSON.stringify(s);meta.dirty=true;delete meta.mirroring
+    }else if(!confirm('Lưu toàn bộ tiến độ và từ vựng của máy này lên Sheets?'))return
     v=latest.version;h=latest.vocab
   }
+  if(!s.words.length&&!meta.supportsEmpty)throw Error('Cập nhật Code.gs và triển khai phiên bản mới để đồng bộ kho trống.')
   if(!h)throw Error('Chưa có phiên bản gốc. Hãy tải về trước.')
   const before=previous,id=uid()
   meta.pending=id;commitLocal()
-  const a=await request({action:'push',book:connected,version:v,vocab:h,state:JSON.stringify({...s,_write:id})})
+  const a=await request({action:'push',mirror:1,book:connected,version:v,vocab:h,state:JSON.stringify({...s,_write:id})})
   requireBook(a)
   if(diskChanged())return
-  accept(a,previous!==before)
+  delete meta.mirroring;accept(a,previous!==before)
   if(page===9&&force)render()
 }
 async function reconcile(forcePull=false){
@@ -1094,11 +1202,28 @@ async function reconcile(forcePull=false){
       accept(a,previous!==JSON.stringify(data));return
     }
   }
-  if(meta.dirty||before!==previous){
-    return pauseSync(a.version!==meta.version?'Hai thiết bị có thay đổi khác nhau. Đã dừng tự ghi để bảo vệ bài. Chọn bản muốn giữ.':'Vocabulary đã thay đổi. Chọn Nhập từ Sheets để gộp từ với bài trên máy.')
+  if(editing()||document.hidden){
+    issue='Có thay đổi. Quay lại trang và hoàn tất nhập liệu để đồng bộ.'
+    retryAt=Date.now()+10000;return
   }
-  if(editing()){issue='Có dữ liệu mới. Hoàn tất nhập liệu rồi nhấn Kiểm tra ngay.';return}
+  if(meta.mirroring&&a.state&&a.version===meta.version&&a.vocab!==meta.vocab)return applySnapshot(a)
+  if(meta.dirty&&a.version===meta.version&&a.state&&a.vocab!==meta.vocab){
+    return applySnapshot(a,true)
+  }
+  // Two tabs may have observed the same new row before its ID was assigned.
+  // No user edits since the pull: follow the snapshot committed first.
+  if(meta.mirroring&&a.state&&a.version!==meta.version)return applySnapshot(a)
+  if(meta.dirty||before!==previous){
+    return pauseSync(a.version!==meta.version?'Hai thiết bị có thay đổi khác nhau. Đã dừng tự ghi để bảo vệ bài. Chọn bản muốn giữ.':'Vocabulary đã thay đổi. Chọn Đối chiếu lại để gộp từ với bài trên máy.')
+  }
+
   applySnapshot(a)
+}
+function incompleteSheet(message){
+  if(!/thiếu English hoặc Vietnamese|trùng ở dòng/.test(message))return false
+  issue=message+' Sẽ tự kiểm tra lại sau khi sửa bảng.'
+  retryAt=Date.now()+15000
+  return true
 }
 async function syncData(action,credentials){
   const auto=action==='auto'
@@ -1138,6 +1263,7 @@ async function syncData(action,credentials){
         }else meta.block='Bảng trống. Chọn Lưu lên Sheets từ thiết bị có dữ liệu mới nhất.'
         commitLocal()
       }
+      meta.supportsEmpty=a.mirror===1;commitLocal()
       if(page===9)render()
       note=meta.block||'Đã kết nối.'
       if(meta.auto&&!meta.block)queued=true
@@ -1151,12 +1277,12 @@ async function syncData(action,credentials){
       return
     }
     if(action==='read'){
-      const a=await request({action:'read',book:connected});requireBook(a)
-      if(a.version!==(meta.version||''))return pauseSync('Bản trên Sheets đã đổi. Hãy xuất JSON và tải về trước khi nhập từ.')
-      if(!confirm('Gộp Vocabulary vào máy? Các từ trùng ưu tiên thông tin không trống từ Sheets.'))return
-      const n=mergeRows(a.rows)
-      meta.vocab=a.vocab;meta.block='';meta.dirty=true;commitLocal()
-      note='Đã nhập '+n+' dòng.';queued=true;render();return
+      if(!meta.version)return msg('Lần đầu hãy chọn Tải về máy hoặc Lưu lên Sheets.')
+      if(!confirm('Đối chiếu thay đổi từ Vocabulary với kho từ, kể cả những dòng đã xóa?'))return
+      const a=await request({action:'pull',book:connected});requireBook(a)
+      if(diskChanged())return
+      if(meta.version!==a.version&&meta.dirty)return pauseSync('Máy khác có bản mới. Xuất JSON trước khi chọn bản giữ lại.')
+      return applySnapshot(a,meta.dirty)
     }
     if(action==='pull')return await reconcile(true)
     if(action==='push')return await upload(true)
@@ -1172,8 +1298,9 @@ async function syncData(action,credentials){
       if(credentials&&!/khóa không đúng/i.test(issue))issue+=' Bấm Thử kết nối lại khi có mạng.'
     }
     if(/Máy khác|Vocabulary đã thay đổi|Bảng vừa thay đổi/.test(issue)){
-      try{await reconcile()}catch(err){issue=err.message}
-    }else if(/quá lớn|dữ liệu không hợp lệ|thiếu từ hoặc nghĩa/i.test(issue)){
+      try{await reconcile()}catch(err){if(!incompleteSheet(err.message))pauseSync(err.message)}
+    }else if(incompleteSheet(issue)){return
+    }else if(/Cập nhật Code|Hai nơi|quá lớn|dữ liệu không hợp lệ|thiếu từ hoặc nghĩa/i.test(issue)){
       pauseSync(issue)
     }else if(/khóa không đúng/i.test(issue)){
       connected='';secret='';remembered=false
@@ -1224,7 +1351,7 @@ function startSync(){
 function backup(){download('BrightPen-'+today()+'.json',JSON.stringify(s))}
 function exportWork(){download('BrightPen-writing.txt',s.saved.map(x=>x.date+' · '+x.title+'\n'+x.body).join('\n\n'),'text/plain')}
 function validateState(data){
-  if(data?.version!==3||!Array.isArray(data.words)||!data.words.length||!data.words.every(Array.isArray)||!data.plan.every(x=>Number.isSafeInteger(x.id)&&/^\d\d:\d\d$/.test(x.t)&&Number.isInteger(x.a)&&/^\d+$/.test(x.m))||!Array.isArray(data.history))throw Error('Tệp không đúng định dạng BrightPen 3.')
+  if(data?.version!==3||!Array.isArray(data.words)||(!data.words.length&&!data.trash?.length)||!data.words.every(Array.isArray)||!data.plan.every(x=>Number.isSafeInteger(x.id)&&/^\d\d:\d\d$/.test(x.t)&&Number.isInteger(x.a)&&/^\d+$/.test(x.m))||!Array.isArray(data.history))throw Error('Tệp không đúng định dạng BrightPen 3.')
   if(!['saved','mistakes','sessions','favorites','reports'].every(k=>Array.isArray(data[k])))throw Error('Dữ liệu không đầy đủ.')
   delete data._write;delete data._local
   return data
